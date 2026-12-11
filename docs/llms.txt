@@ -6,6 +6,7 @@
 
 - [Instalación y verificación](https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md)
 - [Catálogo de comandos y esquemas JSON](https://fedeclavero.github.io/mercadolibre-mcp/commands.json)
+- [Consultas adicionales mediante api-request](https://fedeclavero.github.io/mercadolibre-mcp/requests.json)
 - [Código y restricciones](https://github.com/fedeclavero/mercadolibre-mcp)
 - [Ejecutables y SHA-256](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest)
 

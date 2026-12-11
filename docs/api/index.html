@@ -20,6 +20,94 @@
 <p>Para un cambio de precio conviene empezar por el precio vigente, la comisión estimada y los límites del negocio. El precio sugerido para competir en catálogo es un dato para tomar una decisión. El agente necesita una instrucción expresa para aplicar un cambio.</p>
 <h2>Consultas incorporadas en 0.4.0</h2><p>Estos enlaces muestran los comandos, las rutas y sus fuentes. Los parámetros y las cabeceras fijas están en el <a href="https://github.com/fedeclavero/mercadolibre-mcp/blob/main/src/data/routes.json">mapa de consultas</a>.</p><ul><li><a href="../comandos/#shipment-history">shipment-history</a> · <code>GET /shipments/{shipment_id}/history</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios">Documentación oficial</a></li><li><a href="../comandos/#shipment-delays">shipment-delays</a> · <code>GET /shipments/{shipment_id}/delays</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios">Documentación oficial</a></li><li><a href="../comandos/#shipment-items">shipment-items</a> · <code>GET /shipments/{shipment_id}/items</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios">Documentación oficial</a></li><li><a href="../comandos/#shipment-costs">shipment-costs</a> · <code>GET /shipments/{shipment_id}/costs</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios">Documentación oficial</a></li><li><a href="../comandos/#pack">pack</a> · <code>GET /packs/{pack_id}</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestion-packs">Documentación oficial</a></li><li><a href="../comandos/#claim">claim</a> · <code>GET /post-purchase/v1/claims/{claim_id}</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo">Documentación oficial</a></li><li><a href="../comandos/#claim-returns">claim-returns</a> · <code>GET /post-purchase/v2/claims/{claim_id}/returns</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-devoluciones">Documentación oficial</a></li><li><a href="../comandos/#billing-details">billing-details</a> · <code>GET /billing/integration/group/ML/order/details</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/provisiones">Documentación oficial</a></li><li><a href="../comandos/#full-stock">full-stock</a> · <code>GET /inventories/{inventory_id}/stock/fulfillment</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios-fulfillment">Documentación oficial</a></li><li><a href="../comandos/#item-prices">item-prices</a> · <code>GET /items/{item_id}/prices</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/api-de-precios">Documentación oficial</a></li><li><a href="../comandos/#price-to-win">price-to-win</a> · <code>GET /items/{item_id}/price_to_win</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/competencia-en-catalogo">Documentación oficial</a></li><li><a href="../comandos/#listing-fees">listing-fees</a> · <code>GET /sites/{site_id}/listing_prices</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/comision-por-vender">Documentación oficial</a></li><li><a href="../comandos/#shipping-options">shipping-options</a> · <code>GET /items/{item_id}/shipping_options</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/costos-de-envios">Documentación oficial</a></li><li><a href="../comandos/#item-variations">item-variations</a> · <code>GET /items/{item_id}/variations</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/variaciones">Documentación oficial</a></li><li><a href="../comandos/#item-reviews">item-reviews</a> · <code>GET /reviews/item/{item_id}</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/opiniones-sobre-producto">Documentación oficial</a></li><li><a href="../comandos/#item-visits">item-visits</a> · <code>GET /items/{item_id}/visits/time_window</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/recurso-de-visitas">Documentación oficial</a></li><li><a href="../comandos/#technical-specs">technical-specs</a> · <code>GET /categories/{category_id}/technical_specs/input</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/atributos">Documentación oficial</a></li><li><a href="../comandos/#predict-category">predict-category</a> · <code>GET /sites/{site_id}/domain_discovery/search</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/categoriza-productos">Documentación oficial</a></li><li><a href="../comandos/#listing-types">listing-types</a> · <code>GET /sites/{site_id}/listing_types</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/tipos-de-publicacion-y-actualizaciones-de-articulos">Documentación oficial</a></li><li><a href="../comandos/#site-categories">site-categories</a> · <code>GET /sites/{site_id}/categories</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/dominios-y-categorias">Documentación oficial</a></li><li><a href="../comandos/#sites">sites</a> · <code>GET /sites</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/dominios-y-categorias">Documentación oficial</a></li><li><a href="../comandos/#currencies">currencies</a> · <code>GET /currencies</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/ubicacion-y-monedas">Documentación oficial</a></li><li><a href="../comandos/#seller-profile">seller-profile</a> · <code>GET /users/{user_id}</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reputacion-de-vendedores">Documentación oficial</a></li><li><a href="../comandos/#official-stores">official-stores</a> · <code>GET /users/{user_id}/brands</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/Tienda-oficial">Documentación oficial</a></li><li><a href="../comandos/#missed-feeds">missed-feeds</a> · <code>GET /missed_feeds</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/productos-recibe-notificaciones">Documentación oficial</a></li><li><a href="../comandos/#advertisers">advertisers</a> · <code>GET /advertising/advertisers</code> · <a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/display">Documentación oficial</a></li></ul>
 <h2>Operaciones que ya estaban disponibles</h2><p>El catálogo anterior incluye publicaciones y fotos, ventas, preguntas, promociones, productos de catálogo, stock por ubicación, guías y reglas comerciales. Las 49 operaciones previas se pueden invocar por CLI con el mismo esquema de argumentos. Consultá el <a href="../comandos/">índice completo</a>.</p>
+<h2>Más consultas para el agente</h2><p>Estas 15 plantillas usan un solo comando, <code>api-request</code>. Reemplazá cada valor entre llaves por el identificador correspondiente y enviá el objeto por entrada estándar a <code>call api-request --stdin --dry-run</code>. Revisá los requisitos del recurso antes de hacer la consulta real. El acceso depende de los permisos de la aplicación y del país.</p><p><a href="../requests.json">Descargar plantillas en JSON</a></p><div class="faq"><details><summary>Mensajes pendientes de posventa</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/messages/unread&quot;,
+  &quot;query&quot;: {
+    &quot;role&quot;: &quot;seller&quot;,
+    &quot;tag&quot;: &quot;post_sale&quot;
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/mensajes-pendientes">Consultar el recurso oficial</a></details><details><summary>Descuentos de una orden</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/orders/{order_id}/discounts&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestiona-ventas">Consultar el recurso oficial</a></details><details><summary>Preferencias de envío</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/users/{user_id}/shipping_preferences&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/mercado-envios">Consultar el recurso oficial</a></details><details><summary>Depósitos con stock</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/users/{user_id}/stores/search&quot;,
+  &quot;query&quot;: {
+    &quot;tags&quot;: &quot;stock_location&quot;
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/stock-multi-origen">Consultar el recurso oficial</a></details><details><summary>Configuración de precios de un kit</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/items/{item_id}/bundle/prices_configuration&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/kits-virtuales">Consultar el recurso oficial</a></details><details><summary>Ficha técnica de salida</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/categories/{category_id}/technical_specs/output&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/atributos">Consultar el recurso oficial</a></details><details><summary>Infracciones de publicaciones</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/moderations/infractions/{user_id}&quot;,
+  &quot;query&quot;: {
+    &quot;limit&quot;: 10
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-moderaciones">Consultar el recurso oficial</a></details><details><summary>Última moderación</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/moderations/last_moderation/{moderation_reference_id}&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-moderaciones">Consultar el recurso oficial</a></details><details><summary>Reclamos abiertos</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/post-purchase/v1/claims/search&quot;,
+  &quot;query&quot;: {
+    &quot;players.user_id&quot;: &quot;{user_id}&quot;,
+    &quot;players.role&quot;: &quot;respondent&quot;,
+    &quot;status&quot;: &quot;opened&quot;,
+    &quot;limit&quot;: 30
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo">Consultar el recurso oficial</a></details><details><summary>Impacto de un reclamo en la reputación</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/post-purchase/v1/claims/{claim_id}/affects-reputation&quot;,
+  &quot;query&quot;: {}
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo">Consultar el recurso oficial</a></details><details><summary>Experiencia de compra del producto</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/reputation/user_products/{user_product_id}/purchase_experience/integrators&quot;,
+  &quot;query&quot;: {
+    &quot;locale&quot;: &quot;es_AR&quot;
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/experiencia-de-compra">Consultar el recurso oficial</a></details><details><summary>Períodos de facturación</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/billing/integration/monthly/periods&quot;,
+  &quot;query&quot;: {
+    &quot;group&quot;: &quot;ML&quot;,
+    &quot;document_type&quot;: &quot;BILL&quot;,
+    &quot;offset&quot;: 0,
+    &quot;limit&quot;: 10
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reportes-de-facturacion">Consultar el recurso oficial</a></details><details><summary>Pagos del período</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/billing/integration/periods/key/{period_key}/group/ML/payment/details&quot;,
+  &quot;query&quot;: {
+    &quot;limit&quot;: 10
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reportes-pagos">Consultar el recurso oficial</a></details><details><summary>Campañas de Product Ads</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/advertising/{site_id}/advertisers/{advertiser_id}/product_ads/campaigns/search&quot;,
+  &quot;query&quot;: {},
+  &quot;headers&quot;: {
+    &quot;api-version&quot;: &quot;2&quot;
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/product-ads-para-catalogo-y-user-products-lectura">Consultar el recurso oficial</a></details><details><summary>Consultas sobre inmuebles</summary><pre>{
+  &quot;method&quot;: &quot;GET&quot;,
+  &quot;path&quot;: &quot;/vis/users/{user_id}/leads/buyers&quot;,
+  &quot;query&quot;: {
+    &quot;offset&quot;: 0,
+    &quot;limit&quot;: 10
+  }
+}</pre><a href="https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/leads-inmuebles">Consultar el recurso oficial</a></details></div>
 <h2>Qué queda fuera</h2><p>La disponibilidad de cada recurso depende del país, el producto, los permisos y el tipo de cuenta. La CLI permite solicitudes JSON adicionales mediante <code>api-request</code>. Se admiten GET, POST, PUT, PATCH y DELETE con rutas relativas al dominio de la API. Las escrituras de promociones se limitan a Oferta del Día.</p>
 <p>El proyecto no incluye un receptor de notificaciones entrantes, una descarga binaria genérica ni un planificador. La carga de fotos tiene su propio comando. Las rutas que requieren otros formatos o permisos especiales necesitan una integración específica. El <a href="https://developers.mercadolibre.com.ar/">portal de desarrolladores</a> mantiene los requisitos por mercado.</p></article></main>
 <footer><div class="wrap"><a class="brand" href="../"><img src="../assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><a href="../permisos/">Permisos y privacidad</a><a href="../api/">Cobertura de la API</a><a href="https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md">Guía para agentes</a><a href="https://github.com/fedeclavero/mercadolibre-mcp/releases/latest">Versión 0.4.0</a><small>Proyecto independiente de fedeclavero. Sin afiliación con Mercado Libre. Código abierto bajo licencia MIT.</small></div></footer>

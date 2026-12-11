@@ -1,0 +1,179 @@
+[
+  {
+    "task": "Mensajes pendientes de posventa",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/messages/unread",
+      "query": {
+        "role": "seller",
+        "tag": "post_sale"
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/mensajes-pendientes"
+  },
+  {
+    "task": "Descuentos de una orden",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/orders/{order_id}/discounts",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestiona-ventas"
+  },
+  {
+    "task": "Preferencias de envío",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/users/{user_id}/shipping_preferences",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/mercado-envios"
+  },
+  {
+    "task": "Depósitos con stock",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/users/{user_id}/stores/search",
+      "query": {
+        "tags": "stock_location"
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/stock-multi-origen"
+  },
+  {
+    "task": "Configuración de precios de un kit",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/items/{item_id}/bundle/prices_configuration",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/kits-virtuales"
+  },
+  {
+    "task": "Ficha técnica de salida",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/categories/{category_id}/technical_specs/output",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/atributos"
+  },
+  {
+    "task": "Infracciones de publicaciones",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/moderations/infractions/{user_id}",
+      "query": {
+        "limit": 10
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-moderaciones"
+  },
+  {
+    "task": "Última moderación",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/moderations/last_moderation/{moderation_reference_id}",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-moderaciones"
+  },
+  {
+    "task": "Reclamos abiertos",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/post-purchase/v1/claims/search",
+      "query": {
+        "players.user_id": "{user_id}",
+        "players.role": "respondent",
+        "status": "opened",
+        "limit": 30
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo"
+  },
+  {
+    "task": "Impacto de un reclamo en la reputación",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/post-purchase/v1/claims/{claim_id}/affects-reputation",
+      "query": {}
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo"
+  },
+  {
+    "task": "Experiencia de compra del producto",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/reputation/user_products/{user_product_id}/purchase_experience/integrators",
+      "query": {
+        "locale": "es_AR"
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/experiencia-de-compra"
+  },
+  {
+    "task": "Períodos de facturación",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/billing/integration/monthly/periods",
+      "query": {
+        "group": "ML",
+        "document_type": "BILL",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reportes-de-facturacion"
+  },
+  {
+    "task": "Pagos del período",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/billing/integration/periods/key/{period_key}/group/ML/payment/details",
+      "query": {
+        "limit": 10
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reportes-pagos"
+  },
+  {
+    "task": "Campañas de Product Ads",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/advertising/{site_id}/advertisers/{advertiser_id}/product_ads/campaigns/search",
+      "query": {},
+      "headers": {
+        "api-version": "2"
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/product-ads-para-catalogo-y-user-products-lectura"
+  },
+  {
+    "task": "Consultas sobre inmuebles",
+    "tool": "meli_api_request",
+    "params": {
+      "method": "GET",
+      "path": "/vis/users/{user_id}/leads/buyers",
+      "query": {
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/leads-inmuebles"
+  }
+]

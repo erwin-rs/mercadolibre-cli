@@ -8,12 +8,12 @@ Buscá primero `cli-craft-mercadolibre` y `mercadolibre-mcp`. Si ya hay una vers
 
 | Equipo | Archivo | Binario |
 | --- | --- | --- |
-| Windows 11 x64 o ARM64 con emulación x64 | `mercadolibre-mcp-windows-x86_64.zip` | `cli-craft-mercadolibre.exe` |
+| Windows 11 x64 o ARM64 con emulación x64 | [cli-craft-mercadolibre.exe](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/cli-craft-mercadolibre.exe) | `cli-craft-mercadolibre.exe` |
 | Mac Apple Silicon | `mercadolibre-mcp-macos-arm64.tar.gz` | `mercadolibre-mcp` |
 | Mac Intel | `mercadolibre-mcp-macos-x86_64.tar.gz` | `mercadolibre-mcp` |
 | Linux x86-64 | `mercadolibre-mcp-linux-x86_64.tar.gz` | `mercadolibre-mcp` |
 
-Compará el hash SHA-256 con la entrada exacta para ese archivo. Si falta la entrada o difiere, detené la instalación. Extraé en un directorio temporal. Para Windows usá PowerShell con `Get-FileHash` y `Expand-Archive`. El ZIP incluye Cli-craft. No ejecutes `Instalar.cmd` para usar la CLI. Guardá el binario verificado en `%LOCALAPPDATA%\Programs\mercadolibre-cli\cli-craft-mercadolibre.exe`. En Linux o macOS usá `sha256sum` o `shasum -a 256`, extraé con `tar -xzf` y guardá el ejecutable como `~/.local/bin/cli-craft-mercadolibre` con permiso de ejecución.
+Compará el hash SHA-256 con la entrada exacta para ese archivo. Si falta la entrada o difiere, detené la instalación. Para Windows basta con el EXE y la verificación mediante `Get-FileHash` de PowerShell. Como alternativa, verificá y extraé `mercadolibre-mcp-windows-x86_64.zip` con `Expand-Archive` en una carpeta temporal. Contiene el mismo EXE. Reservá `Instalar.cmd` para el registro MCP opcional. Guardá el binario verificado en `%LOCALAPPDATA%\Programs\mercadolibre-cli\cli-craft-mercadolibre.exe`. En Linux o macOS usá `sha256sum` o `shasum -a 256`, extraé con `tar -xzf` y guardá el ejecutable como `~/.local/bin/cli-craft-mercadolibre` con permiso de ejecución.
 
 En esta guía `ML` representa la ruta absoluta al ejecutable. En PowerShell guardala en `$ML` e invocala con `& $ML`. Usá esa ruta sin tocar el PATH ni pedir permisos de administrador. Si actualizás un cliente MCP existente, conservá también la ruta anterior de su binario y sus argumentos. Reemplazá solo el ejecutable después de verificar la copia nueva.
 

@@ -22,7 +22,7 @@ El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la 
 
 ## Para agentes que ejecutan comandos locales
 
-Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.4.0 incluye **75 operaciones**, con 26 consultas nuevas sobre la API de vendedores. La CLI enlaza [Cli-craft](https://github.com/fedeclavero/Cli-craft) en el mismo binario. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
+Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.4.0 incluye **75 operaciones**, con 26 consultas nuevas sobre la API de vendedores. Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI enlaza [Cli-craft](https://github.com/fedeclavero/Cli-craft) en el mismo binario. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
 
 ```text
 cli-craft-mercadolibre tools -s shipment --fields command,description
@@ -33,7 +33,7 @@ cli-craft-mercadolibre find-tool --arg query=stock
 
 [Descargas y SHA-256](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) · [Buscador de comandos](https://fedeclavero.github.io/mercadolibre-mcp/comandos/) · [Contrato JSON](docs/commands.json) · [Rutas y fuentes](https://fedeclavero.github.io/mercadolibre-mcp/api/) · [Automatizaciones](docs/AUTOMATIZACIONES.md)
 
-En Windows 11 x64 usá `cli-craft-mercadolibre.exe`. En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
+En Windows 11 x64 el agente puede descargar [un único ejecutable](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/cli-craft-mercadolibre.exe) y verificarlo con [SHA256SUMS.txt](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/SHA256SUMS.txt). En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
 
 ## Antes de modificar la cuenta
 
@@ -49,6 +49,8 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 cargo build --locked --release
 python3 site/build.py
+python3 site/check.py
+python3 site/verify_cli.py target/release/mercadolibre-mcp
 ```
 
 Las pruebas usan datos simulados. El sitio estático se genera desde el mismo contrato de operaciones. El flujo de [integración continua](https://github.com/fedeclavero/mercadolibre-mcp/actions/workflows/ci.yml) prueba los binarios y el ZIP de Windows. Ver [contribuciones](CONTRIBUTING.md) y [cambios](CHANGELOG.md).

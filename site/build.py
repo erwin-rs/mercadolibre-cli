@@ -137,11 +137,22 @@ page('comandos',f'{total} comandos de Mercado Libre CLI y herramientas MCP', 'Bu
 <label for="search">Buscar un comando</label><input id="search" type="search" placeholder="Probá con envío, stock o precio"><output id="matches" aria-live="polite">{total} resultados</output>{rows}</div>''',kind='CollectionPage',full=True)
 
 links=''.join(f'<li><a href="../comandos/#{key[5:].replace("_","-")}">{key[5:].replace("_","-")}</a> · <code>GET {route["path"]}</code> · <a href="{route["source"]}">Documentación oficial</a></li>' for key,route in routes.items())
+extras=[]
+examples_html=''
+for title, path, query, topic, *headers in json.loads((root/'site/extra.json').read_text()):
+    params={'method':'GET','path':path,'query':query}
+    if headers:
+        params['headers']=headers[0]
+    source='https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/'+topic
+    extras.append({'task':title,'tool':'meli_api_request','params':params,'source':source})
+    examples_html+=f'<details><summary>{title}</summary><pre>{escape(json.dumps(params,ensure_ascii=False,indent=2))}</pre><a href="{source}">Consultar el recurso oficial</a></details>'
+(out/'requests.json').write_text(json.dumps(extras,ensure_ascii=False,indent=2)+'\n')
 page('api','API de Mercado Libre para vendedores | Cobertura de Cli-craft','Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.','Qué cubre la API para vendedores',f'La CLI reúne {total} operaciones. Algunas combinan varias consultas y otras trabajan con reglas locales. Esta versión suma {len(routes)} consultas de la API con parámetros definidos.',f'''
 <h2>De la pregunta al recurso</h2><p>Para investigar un envío, el agente parte de la orden y busca el identificador del paquete. Puede consultar los artículos incluidos, reconstruir el historial y comprobar si Mercado Libre registró una demora. Cada consulta usa la misma autorización del vendedor.</p>
 <p>Para un cambio de precio conviene empezar por el precio vigente, la comisión estimada y los límites del negocio. El precio sugerido para competir en catálogo es un dato para tomar una decisión. El agente necesita una instrucción expresa para aplicar un cambio.</p>
 <h2>Consultas incorporadas en {version}</h2><p>Estos enlaces muestran los comandos, las rutas y sus fuentes. Los parámetros y las cabeceras fijas están en el <a href="{repo}/blob/main/src/data/routes.json">mapa de consultas</a>.</p><ul>{links}</ul>
 <h2>Operaciones que ya estaban disponibles</h2><p>El catálogo anterior incluye publicaciones y fotos, ventas, preguntas, promociones, productos de catálogo, stock por ubicación, guías y reglas comerciales. Las 49 operaciones previas se pueden invocar por CLI con el mismo esquema de argumentos. Consultá el <a href="../comandos/">índice completo</a>.</p>
+<h2>Más consultas para el agente</h2><p>Estas {len(extras)} plantillas usan un solo comando, <code>api-request</code>. Reemplazá cada valor entre llaves por el identificador correspondiente y enviá el objeto por entrada estándar a <code>call api-request --stdin --dry-run</code>. Revisá los requisitos del recurso antes de hacer la consulta real. El acceso depende de los permisos de la aplicación y del país.</p><p><a href="../requests.json">Descargar plantillas en JSON</a></p><div class="faq">{examples_html}</div>
 <h2>Qué queda fuera</h2><p>La disponibilidad de cada recurso depende del país, el producto, los permisos y el tipo de cuenta. La CLI permite solicitudes JSON adicionales mediante <code>api-request</code>. Se admiten GET, POST, PUT, PATCH y DELETE con rutas relativas al dominio de la API. Las escrituras de promociones se limitan a Oferta del Día.</p>
 <p>El proyecto no incluye un receptor de notificaciones entrantes, una descarga binaria genérica ni un planificador. La carga de fotos tiene su propio comando. Las rutas que requieren otros formatos o permisos especiales necesitan una integración específica. El <a href="https://developers.mercadolibre.com.ar/">portal de desarrolladores</a> mantiene los requisitos por mercado.</p>''')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc></url>\n' for u in pages)+'</urlset>\n')
@@ -154,6 +165,7 @@ llms=f"""# Mercado Libre CLI
 
 - [Instalación y verificación]({guide})
 - [Catálogo de comandos y esquemas JSON]({base}commands.json)
+- [Consultas adicionales mediante api-request]({base}requests.json)
 - [Código y restricciones]({repo})
 - [Ejecutables y SHA-256]({release})
 

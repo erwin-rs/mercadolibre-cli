@@ -1,0 +1,17 @@
+[
+  ["Mensajes pendientes de posventa", "/messages/unread", {"role":"seller","tag":"post_sale"}, "mensajes-pendientes"],
+  ["Descuentos de una orden", "/orders/{order_id}/discounts", {}, "gestiona-ventas"],
+  ["Preferencias de envío", "/users/{user_id}/shipping_preferences", {}, "mercado-envios"],
+  ["Depósitos con stock", "/users/{user_id}/stores/search", {"tags":"stock_location"}, "stock-multi-origen"],
+  ["Configuración de precios de un kit", "/items/{item_id}/bundle/prices_configuration", {}, "kits-virtuales"],
+  ["Ficha técnica de salida", "/categories/{category_id}/technical_specs/output", {}, "atributos"],
+  ["Infracciones de publicaciones", "/moderations/infractions/{user_id}", {"limit":10}, "gestionar-moderaciones"],
+  ["Última moderación", "/moderations/last_moderation/{moderation_reference_id}", {}, "gestionar-moderaciones"],
+  ["Reclamos abiertos", "/post-purchase/v1/claims/search", {"players.user_id":"{user_id}","players.role":"respondent","status":"opened","limit":30}, "que-es-un-reclamo"],
+  ["Impacto de un reclamo en la reputación", "/post-purchase/v1/claims/{claim_id}/affects-reputation", {}, "que-es-un-reclamo"],
+  ["Experiencia de compra del producto", "/reputation/user_products/{user_product_id}/purchase_experience/integrators", {"locale":"es_AR"}, "experiencia-de-compra"],
+  ["Períodos de facturación", "/billing/integration/monthly/periods", {"group":"ML","document_type":"BILL","offset":0,"limit":10}, "reportes-de-facturacion"],
+  ["Pagos del período", "/billing/integration/periods/key/{period_key}/group/ML/payment/details", {"limit":10}, "reportes-pagos"],
+  ["Campañas de Product Ads", "/advertising/{site_id}/advertisers/{advertiser_id}/product_ads/campaigns/search", {}, "product-ads-para-catalogo-y-user-products-lectura", {"api-version":"2"}],
+  ["Consultas sobre inmuebles", "/vis/users/{user_id}/leads/buyers", {"offset":0,"limit":10}, "leads-inmuebles"]
+]
