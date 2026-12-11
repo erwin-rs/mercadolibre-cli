@@ -1,0 +1,2287 @@
+[
+  {
+    "command": "account",
+    "group": "cuenta",
+    "tool": "meli_account",
+    "description": "Ver la cuenta de Mercado Libre conectada (id, apodo, país).",
+    "inputSchema": {
+      "properties": {},
+      "title": "meli_accountArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "active-rules-status",
+    "group": "negocio",
+    "tool": "meli_active_rules_status",
+    "description": "Ver qué publicaciones activas tienen regla de precio guardada.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "scan": {
+          "default": false,
+          "title": "Scan",
+          "type": "boolean"
+        },
+        "scroll_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scroll Id"
+        }
+      },
+      "title": "meli_active_rules_statusArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "advertisers",
+    "group": "publicidad",
+    "tool": "meli_advertisers",
+    "description": "Listá los anunciantes disponibles para Product Ads, Display o Brand Ads.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "product_id": {
+          "type": "string",
+          "enum": [
+            "PADS",
+            "DISPLAY",
+            "BADS"
+          ]
+        }
+      },
+      "required": [
+        "product_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "analyze-deal-of-day",
+    "group": "promociones",
+    "tool": "meli_analyze_deal_of_day",
+    "description": "Evaluar una Oferta del Día contra las reglas locales, sin escribir.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "deal_price": {
+          "title": "Deal Price",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "deal_price"
+      ],
+      "title": "meli_analyze_deal_of_dayArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "answer-question",
+    "group": "preguntas",
+    "tool": "meli_answer_question",
+    "description": "Enviar la respuesta a una pregunta (solo con pedido explícito del usuario).",
+    "inputSchema": {
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "explicitly_requested": {
+          "title": "Explicitly Requested",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "question_id",
+        "text",
+        "explicitly_requested"
+      ],
+      "title": "meli_answer_questionArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "api-request",
+    "group": "generico",
+    "tool": "meli_api_request",
+    "description": "Consultar una ruta JSON de la API oficial que no tenga un comando propio. Las escrituras tienen restricciones.",
+    "inputSchema": {
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "body": {
+          "default": null,
+          "title": "Body"
+        },
+        "headers": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Headers"
+        },
+        "catalog_confirmed": {
+          "default": false,
+          "title": "Catalog Confirmed",
+          "type": "boolean"
+        },
+        "explicitly_requested": {
+          "default": false,
+          "title": "Explicitly Requested",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method",
+        "path"
+      ],
+      "title": "meli_api_requestArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "apply-deal-of-day",
+    "group": "promociones",
+    "tool": "meli_apply_deal_of_day",
+    "description": "Aplicar una Oferta del Día (cambia el precio efectivo; pedido explícito).",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "deal_price": {
+          "title": "Deal Price",
+          "type": "number"
+        },
+        "explicitly_requested": {
+          "title": "Explicitly Requested",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "item_id",
+        "deal_price",
+        "explicitly_requested"
+      ],
+      "title": "meli_apply_deal_of_dayArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "billing-details",
+    "group": "facturación",
+    "tool": "meli_billing_details",
+    "description": "Consultá cargos y bonificaciones por número de orden.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "order_ids": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "order_ids"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "business-memory",
+    "group": "negocio",
+    "tool": "meli_business_memory",
+    "description": "Leer reglas y políticas guardadas.",
+    "inputSchema": {
+      "properties": {},
+      "title": "meli_business_memoryArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "catalog-audit",
+    "group": "publicaciones",
+    "tool": "meli_catalog_audit",
+    "description": "Auditar todo el catálogo en una llamada y exportar todas las coincidencias si hace falta.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "default": "active",
+          "enum": [
+            "active",
+            "paused",
+            "closed",
+            "under_review",
+            "inactive",
+            "payment_required",
+            "all"
+          ],
+          "description": "Usá all para incluir todos los estados."
+        },
+        "title_contains": {
+          "type": "string",
+          "description": "Texto en el título, sin distinguir mayúsculas."
+        },
+        "stock_below": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Incluye solo publicaciones con stock menor a este número."
+        },
+        "sample_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 10
+        },
+        "export_csv": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "catalog-eligibility",
+    "group": "catalogo",
+    "tool": "meli_catalog_eligibility",
+    "description": "Ver si una publicación puede ir a catálogo.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "meli_catalog_eligibilityArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "catalog-product",
+    "group": "catalogo",
+    "tool": "meli_catalog_product",
+    "description": "Ver un producto de catálogo.",
+    "inputSchema": {
+      "properties": {
+        "product_id": {
+          "title": "Product Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product_id"
+      ],
+      "title": "meli_catalog_productArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "category",
+    "group": "publicaciones",
+    "tool": "meli_category",
+    "description": "Ver una categoría y sus atributos obligatorios.",
+    "inputSchema": {
+      "properties": {
+        "category_id": {
+          "title": "Category Id",
+          "type": "string"
+        },
+        "attributes": {
+          "default": false,
+          "title": "Attributes",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "category_id"
+      ],
+      "title": "meli_categoryArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "claim",
+    "group": "posventa",
+    "tool": "meli_claim",
+    "description": "Consultá el estado y el motivo de un reclamo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "claim_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "claim-returns",
+    "group": "posventa",
+    "tool": "meli_claim_returns",
+    "description": "Buscá la devolución asociada a un reclamo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "claim_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "clear-question-attempt",
+    "group": "preguntas",
+    "tool": "meli_clear_question_attempt",
+    "description": "Liberar el bloqueo local de una pregunta tras verificar.",
+    "inputSchema": {
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "integer"
+        },
+        "explicitly_requested": {
+          "title": "Explicitly Requested",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "question_id",
+        "explicitly_requested"
+      ],
+      "title": "meli_clear_question_attemptArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "combo-plan",
+    "group": "kits",
+    "tool": "meli_combo_plan",
+    "description": "Planificar un combo/kit/pack a partir de mis publicaciones: componentes, precio, título, imágenes y llamada lista.",
+    "inputSchema": {
+      "properties": {
+        "item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Item Ids",
+          "type": "array"
+        },
+        "quantities": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantities"
+        },
+        "discount_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discount Pct"
+        }
+      },
+      "required": [
+        "item_ids"
+      ],
+      "title": "meli_combo_planArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "compare-catalog",
+    "group": "catalogo",
+    "tool": "meli_compare_catalog",
+    "description": "Comparar una publicación con un producto de catálogo (no vincula).",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "product_id": {
+          "title": "Product Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "product_id"
+      ],
+      "title": "meli_compare_catalogArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "create-item",
+    "group": "publicaciones",
+    "tool": "meli_create_item",
+    "description": "Crear una publicación común (validala antes con meli_api_request POST /items/validate).",
+    "inputSchema": {
+      "properties": {
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        },
+        "catalog_confirmed": {
+          "default": false,
+          "title": "Catalog Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "meli_create_itemArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "currencies",
+    "group": "cuenta",
+    "tool": "meli_currencies",
+    "description": "Listá las monedas y sus decimales.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "find-tool",
+    "group": "ayuda",
+    "tool": "meli_find_tool",
+    "description": "Buscar la herramienta y la receta correctas escribiendo el pedido en lenguaje natural.",
+    "inputSchema": {
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "max_results": {
+          "default": 5,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "meli_find_toolArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "full-stock",
+    "group": "stock",
+    "tool": "meli_full_stock",
+    "description": "Revisá las existencias de un inventario en Full.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "inventory_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "inventory_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "get-description",
+    "group": "publicaciones",
+    "tool": "meli_get_description",
+    "description": "Leer la descripción de una publicación.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "meli_get_descriptionArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "get-item",
+    "group": "publicaciones",
+    "tool": "meli_get_item",
+    "description": "Ver una publicación completa (atributos, fotos, estado).",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "meli_get_itemArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "get-items",
+    "group": "publicaciones",
+    "tool": "meli_get_items",
+    "description": "Ver hasta 20 publicaciones juntas.",
+    "inputSchema": {
+      "properties": {
+        "item_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Item Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "item_ids"
+      ],
+      "title": "meli_get_itemsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "get-order",
+    "group": "pedidos",
+    "tool": "meli_get_order",
+    "description": "Ver un pedido.",
+    "inputSchema": {
+      "properties": {
+        "order_id": {
+          "title": "Order Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "meli_get_orderArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "get-recipe",
+    "group": "ayuda",
+    "tool": "meli_get_recipe",
+    "description": "Leer una receta paso a paso (herramientas exactas y ejemplos de argumentos).",
+    "inputSchema": {
+      "properties": {
+        "recipe_id": {
+          "title": "Recipe Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recipe_id"
+      ],
+      "title": "meli_get_recipeArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "get-shipment",
+    "group": "pedidos",
+    "tool": "meli_get_shipment",
+    "description": "Ver un envío.",
+    "inputSchema": {
+      "properties": {
+        "shipment_id": {
+          "title": "Shipment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shipment_id"
+      ],
+      "title": "meli_get_shipmentArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "guia-imagen",
+    "group": "guia",
+    "tool": "meli_guia_imagen",
+    "description": "Ver una figura o fórmula de la guía operativa.",
+    "inputSchema": {
+      "properties": {
+        "numero": {
+          "title": "Numero",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "numero"
+      ],
+      "title": "meli_guia_imagenArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "guia-indice",
+    "group": "guia",
+    "tool": "meli_guia_indice",
+    "description": "Índice de la guía operativa de Mercado Libre (SEO, fotos, reputación, publicidad).",
+    "inputSchema": {
+      "properties": {},
+      "title": "meli_guia_indiceArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "guia-seccion",
+    "group": "guia",
+    "tool": "meli_guia_seccion",
+    "description": "Leer una sección de la guía operativa (reglas de fotos, títulos, precios).",
+    "inputSchema": {
+      "properties": {
+        "seccion": {
+          "enum": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "fuentes"
+          ],
+          "title": "Seccion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seccion"
+      ],
+      "title": "meli_guia_seccionArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "item-performance",
+    "group": "publicaciones",
+    "tool": "meli_item_performance",
+    "description": "Ver calidad de la publicación y qué mejorar.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "meli_item_performanceArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "item-prices",
+    "group": "precios",
+    "tool": "meli_item_prices",
+    "description": "Consultá los precios registrados para una publicación.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "item-promotions",
+    "group": "promociones",
+    "tool": "meli_item_promotions",
+    "description": "Ver promociones candidatas y activas de una publicación.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "title": "meli_item_promotionsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "item-reviews",
+    "group": "publicaciones",
+    "tool": "meli_item_reviews",
+    "description": "Leé opiniones sobre el producto publicado.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "item-variations",
+    "group": "publicaciones",
+    "tool": "meli_item_variations",
+    "description": "Listá las variaciones de una publicación.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "item-visits",
+    "group": "publicaciones",
+    "tool": "meli_item_visits",
+    "description": "Consultá visitas diarias de una publicación durante los últimos 1 a 60 días.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "last": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "item_id",
+        "last"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "list-items",
+    "group": "publicaciones",
+    "tool": "meli_list_items",
+    "description": "Listar solo los IDs de publicaciones de un vendedor (paginado o scroll).",
+    "inputSchema": {
+      "properties": {
+        "seller_id": {
+          "title": "Seller Id",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "scroll_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scroll Id"
+        },
+        "scan": {
+          "default": false,
+          "title": "Scan",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seller_id"
+      ],
+      "title": "meli_list_itemsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "listing-fees",
+    "group": "precios",
+    "tool": "meli_listing_fees",
+    "description": "Estimá comisiones de venta por sitio, categoría y precio.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "site_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "category_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "price": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "site_id",
+        "category_id",
+        "price"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "listing-types",
+    "group": "publicaciones",
+    "tool": "meli_listing_types",
+    "description": "Listá los tipos de publicación del país.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "site_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "site_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "missed-feeds",
+    "group": "cuenta",
+    "tool": "meli_missed_feeds",
+    "description": "Recuperá notificaciones perdidas por la aplicación.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "app_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "my-items",
+    "group": "publicaciones",
+    "tool": "meli_my_items",
+    "description": "Listar mis publicaciones con título, precio, stock, foto y user_product_id en una consulta.",
+    "inputSchema": {
+      "properties": {
+        "status": {
+          "default": "active",
+          "title": "Status",
+          "type": "string"
+        },
+        "limit": {
+          "default": 20,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sku"
+        },
+        "seller_sku": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seller Sku"
+        },
+        "title_contains": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title Contains"
+        }
+      },
+      "title": "meli_my_itemsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "official-stores",
+    "group": "cuenta",
+    "tool": "meli_official_stores",
+    "description": "Buscá las tiendas oficiales vinculadas al usuario.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "pack",
+    "group": "pedidos",
+    "tool": "meli_pack",
+    "description": "Reuní las órdenes de un mismo carrito.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pack_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "pack_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "picture-errors",
+    "group": "fotos",
+    "tool": "meli_picture_errors",
+    "description": "Ver por qué una imagen quedó en error o procesando.",
+    "inputSchema": {
+      "properties": {
+        "picture_id": {
+          "title": "Picture Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "picture_id"
+      ],
+      "title": "meli_picture_errorsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "predict-category",
+    "group": "publicaciones",
+    "tool": "meli_predict_category",
+    "description": "Buscá el dominio y la categoría a partir del título del producto.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "site_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "site_id",
+        "q"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "preview-item-changes",
+    "group": "publicaciones",
+    "tool": "meli_preview_item_changes",
+    "description": "Vista previa (actual vs propuesto) de cambios en una publicación, sin escribir.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": true,
+          "title": "Changes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "item_id",
+        "changes"
+      ],
+      "title": "meli_preview_item_changesArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "price-to-win",
+    "group": "precios",
+    "tool": "meli_price_to_win",
+    "description": "Consultá el precio para competir en catálogo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "item_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "promotion-items",
+    "group": "promociones",
+    "tool": "meli_promotion_items",
+    "description": "Ver publicaciones candidatas de una campaña.",
+    "inputSchema": {
+      "properties": {
+        "promotion_id": {
+          "title": "Promotion Id",
+          "type": "string"
+        },
+        "promotion_type": {
+          "title": "Promotion Type",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "search_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Search After"
+        }
+      },
+      "required": [
+        "promotion_id",
+        "promotion_type"
+      ],
+      "title": "meli_promotion_itemsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "question-attempt",
+    "group": "preguntas",
+    "tool": "meli_question_attempt",
+    "description": "Ver el estado de un intento de respuesta.",
+    "inputSchema": {
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "question_id"
+      ],
+      "title": "meli_question_attemptArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "question-context",
+    "group": "preguntas",
+    "tool": "meli_question_context",
+    "description": "Reunir pregunta + publicación + políticas del negocio para redactar la respuesta.",
+    "inputSchema": {
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "question_id"
+      ],
+      "title": "meli_question_contextArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "question-detail",
+    "group": "preguntas",
+    "tool": "meli_question_detail",
+    "description": "Ver una pregunta y su estado.",
+    "inputSchema": {
+      "properties": {
+        "question_id": {
+          "title": "Question Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "question_id"
+      ],
+      "title": "meli_question_detailArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "save-business-policy",
+    "group": "negocio",
+    "tool": "meli_save_business_policy",
+    "description": "Guardar una política del negocio (envíos, facturación, garantía).",
+    "inputSchema": {
+      "properties": {
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "rule_text": {
+          "title": "Rule Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic",
+        "rule_text"
+      ],
+      "title": "meli_save_business_policyArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "save-product-rule",
+    "group": "negocio",
+    "tool": "meli_save_product_rule",
+    "description": "Guardar precio mínimo público y descuento máximo de una publicación.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "minimum_advertised_price": {
+          "title": "Minimum Advertised Price",
+          "type": "string"
+        },
+        "max_discount_pct": {
+          "title": "Max Discount Pct",
+          "type": "string"
+        },
+        "cost": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "item_id",
+        "minimum_advertised_price",
+        "max_discount_pct"
+      ],
+      "title": "meli_save_product_ruleArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "search-catalog",
+    "group": "catalogo",
+    "tool": "meli_search_catalog",
+    "description": "Buscar productos del catálogo de Mercado Libre por texto.",
+    "inputSchema": {
+      "properties": {
+        "site_id": {
+          "title": "Site Id",
+          "type": "string"
+        },
+        "q": {
+          "title": "Q",
+          "type": "string"
+        },
+        "limit": {
+          "default": 20,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "site_id",
+        "q"
+      ],
+      "title": "meli_search_catalogArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "search-orders",
+    "group": "pedidos",
+    "tool": "meli_search_orders",
+    "description": "Listar pedidos (ventas) del vendedor, más nuevos primero.",
+    "inputSchema": {
+      "properties": {
+        "seller_id": {
+          "title": "Seller Id",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "sort": {
+          "default": "date_desc",
+          "title": "Sort",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seller_id"
+      ],
+      "title": "meli_search_ordersArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "seller-profile",
+    "group": "cuenta",
+    "tool": "meli_seller_profile",
+    "description": "Consultá el perfil y la reputación del vendedor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "user_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "seller-promotions",
+    "group": "promociones",
+    "tool": "meli_seller_promotions",
+    "description": "Listar las campañas de promoción del vendedor.",
+    "inputSchema": {
+      "properties": {
+        "seller_id": {
+          "title": "Seller Id",
+          "type": "integer"
+        },
+        "promotion_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Promotion Type"
+        },
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "search_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Search After"
+        }
+      },
+      "required": [
+        "seller_id"
+      ],
+      "title": "meli_seller_promotionsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "set-item-pictures",
+    "group": "fotos",
+    "tool": "meli_set_item_pictures",
+    "description": "Reemplazar todas las fotos de una publicación (URLs HTTPS o picture_ids, en orden).",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "picture_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Picture Urls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "item_id",
+        "picture_urls"
+      ],
+      "title": "meli_set_item_picturesArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "shipment-costs",
+    "group": "envíos",
+    "tool": "meli_shipment_costs",
+    "description": "Consultá los costos del envío y cómo se reparten.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "shipment_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "shipment_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "shipment-delays",
+    "group": "envíos",
+    "tool": "meli_shipment_delays",
+    "description": "Consultá demoras del envío. Un 404 puede indicar que no hay retrasos.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "shipment_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "shipment_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "shipment-history",
+    "group": "envíos",
+    "tool": "meli_shipment_history",
+    "description": "Reconstruí los cambios de estado de un envío.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "shipment_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "shipment_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "shipment-items",
+    "group": "envíos",
+    "tool": "meli_shipment_items",
+    "description": "Identificá los artículos y las cantidades del paquete.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "shipment_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "shipment_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "shipping-options",
+    "group": "envíos",
+    "tool": "meli_shipping_options",
+    "description": "Cotizá opciones de envío para un código postal.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "zip_code": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "item_id",
+        "zip_code"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "site-categories",
+    "group": "publicaciones",
+    "tool": "meli_site_categories",
+    "description": "Consultá las categorías principales de un sitio.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "site_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "site_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "sites",
+    "group": "cuenta",
+    "tool": "meli_sites",
+    "description": "Identificá los sitios de Mercado Libre y sus países.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "start-here",
+    "group": "ayuda",
+    "tool": "meli_start_here",
+    "description": "Mapa de qué herramienta usar para cada pedido, reglas de oro y recetas.",
+    "inputSchema": {
+      "properties": {},
+      "title": "meli_start_hereArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "command": "status",
+    "group": "ayuda",
+    "tool": "meli_status",
+    "description": "Diagnóstico: versión, modo lectura/escritura, permisos autorizados y cuenta conectada.",
+    "inputSchema": {
+      "properties": {},
+      "title": "meli_statusArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "technical-specs",
+    "group": "publicaciones",
+    "tool": "meli_technical_specs",
+    "description": "Identificá los campos de la ficha técnica de una categoría.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "category_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        }
+      },
+      "required": [
+        "category_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "unanswered-questions",
+    "group": "preguntas",
+    "tool": "meli_unanswered_questions",
+    "description": "Listar preguntas de compradores sin responder.",
+    "inputSchema": {
+      "properties": {
+        "seller_id": {
+          "title": "Seller Id",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 50,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seller_id"
+      ],
+      "title": "meli_unanswered_questionsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "update-description",
+    "group": "publicaciones",
+    "tool": "meli_update_description",
+    "description": "Reemplazar la descripción de una publicación.",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "plain_text": {
+          "title": "Plain Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "plain_text"
+      ],
+      "title": "meli_update_descriptionArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "update-item",
+    "group": "publicaciones",
+    "tool": "meli_update_item",
+    "description": "Cambiar precio, stock, estado, fotos, atributos o variaciones de una publicación (para varias, una llamada por cada una).",
+    "inputSchema": {
+      "properties": {
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": true,
+          "title": "Changes",
+          "type": "object"
+        },
+        "catalog_confirmed": {
+          "default": false,
+          "title": "Catalog Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "item_id",
+        "changes"
+      ],
+      "title": "meli_update_itemArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "upload-picture",
+    "group": "fotos",
+    "tool": "meli_upload_picture",
+    "description": "Subir una imagen (archivo local, base64 o URL) a Mercado Libre y obtener su picture_id.",
+    "inputSchema": {
+      "properties": {
+        "image": {
+          "additionalProperties": true,
+          "title": "Image",
+          "type": "object"
+        }
+      },
+      "required": [
+        "image"
+      ],
+      "title": "meli_upload_pictureArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "user-product",
+    "group": "stock",
+    "tool": "meli_user_product",
+    "description": "Ver un User Product.",
+    "inputSchema": {
+      "properties": {
+        "user_product_id": {
+          "title": "User Product Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "user_product_id"
+      ],
+      "title": "meli_user_productArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "command": "user-product-stock",
+    "group": "stock",
+    "tool": "meli_user_product_stock",
+    "description": "Ver el stock por ubicación de un User Product.",
+    "inputSchema": {
+      "properties": {
+        "user_product_id": {
+          "title": "User Product Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "user_product_id"
+      ],
+      "title": "meli_user_product_stockArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  }
+]

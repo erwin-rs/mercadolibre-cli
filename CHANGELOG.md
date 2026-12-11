@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Mercado Libre CLI integra Cli-craft 0.1.0 en el ejecutable. Los agentes pueden buscar comandos, leer esquemas, validar argumentos y trabajar con JSON sin configurar un servidor.
+- 75 operaciones accesibles desde CLI y MCP. Las 26 consultas nuevas incluyen costos y demoras de envíos, comisiones, inventario Full, visitas, reclamos, devoluciones y anunciantes.
+- Entrada JSON por tubería, selección de campos, salida a archivo privado, simulación local y confirmación de escrituras en CLI.
+- Guía de instalación para agentes, catálogo navegable y ejemplos para vendedores. En el ZIP de Windows el binario se llama `cli-craft-mercadolibre.exe`. El registro MCP conserva la ruta anterior.
+
 ## 0.3.3
 
 - Auditoría de catálogo en una llamada MCP o con `catalog-audit`. Filtra por estado, título y stock, informa consultas incompletas y exporta las coincidencias a CSV en la instalación local.

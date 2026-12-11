@@ -1,21 +1,22 @@
-# Mercado Libre MCP server for sellers
+# Mercado Libre CLI for AI agents
 
-A local, open-source Model Context Protocol server written in Rust that connects **Claude Code**, **Codex (ChatGPT desktop app / CLI / IDE)**, and **Antigravity (Desktop / `agy`)** to the Mercado Libre seller API with **full read and write access from day one** (there is no read-only mode). Use it to inspect and manage listings, prices, stock, product catalog, orders, questions, promotions, and combos through an AI assistant.
+A local seller CLI powered by [Cli-craft](https://github.com/fedeclavero/Cli-craft). Ask an agent that can run commands on your computer to check listings, inventory, orders, shipping delays, buyer questions or promotions. The project is independent of Mercado Libre.
 
-The server includes OAuth with automatic token refresh, local seller policies, question context, and a local answer-attempt ledger. For Deal of the Day (DOD), it can compare a proposed public price and discount against seller-defined limits. It does not calculate net profit or guarantee that an offer is profitable.
+> Follow https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md to connect Mercado Libre on this computer. Verify the release checksum. Reuse my existing connection if present. Walk me through authorization if needed. Show me active listings with fewer than three units. Make no changes.
 
-## Setup (Zero dependencies on Windows 11, macOS, and Linux)
+The [release](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) includes compiled binaries for Windows 11 x64, macOS on Apple Silicon and Intel, and Linux x86-64. An agent can invoke the Windows executable directly. Rust and a separate Cli-craft installation are unnecessary.
 
-Download the native package from [GitHub Releases](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) — no Python, Node.js, Git, Rust, or Visual C++ Redistributable required. On Windows 11, extract the ZIP and open `Instalar.cmd`. On Linux and macOS, run `mercadolibre-mcp onboard` from a stable location. Choose **Claude Code**, **Codex**, **Antigravity**, or **All**.
+## Agent workflow
 
-Grant **all** Mercado Libre functional permissions and offline access (`offline_access`) during setup. The MCP exposes 49 tools, including an account check, a tool finder, recipes, and listing and kit operations.
+Use the local path in place of ML. The [JSON index](commands.json) includes 75 operations and their input schemas.
 
-Use `meli_catalog_audit` to scan all your listings and return counts and a small sample. Filter by status, title, or listing stock. Export all matches to a local CSV via MCP over stdio or with `mercadolibre-mcp catalog-audit --stock-below 3 --export-csv --json`.
+```text
+ML tools -s shipment
+ML describe shipment-history
+ML call shipment-history --arg shipment_id=123 --dry-run
+ML doctor --offline --json
+```
 
-## Upgrading without rotating credentials
+A dry run validates the input locally. Real calls require the seller's OAuth authorization. CLI writes through `call` and its aliases require `--confirm`. Show the seller a preview and wait for approval. Never put secrets in chat. Local tokens, settings and business rules are stored unencrypted in the user's state directory. Limit access and avoid sharing buyer data with the agent unnecessarily.
 
-If you already have Mercado Libre MCP installed, **do not rotate your keys, create a new app, or re-authorize**:
-1. Close your AI client, replace the binary (or re-run `Instalar.cmd` on Windows), and run `mercadolibre-mcp install --client <claude-code|codex|antigravity|all>`.
-2. Your existing `config.json` and `token.json` are preserved and reused automatically.
-
-For full step-by-step instructions, see the [Spanish setup guide](INSTALACION.md) and the [agent install guide](AGENT_INSTALL.md).
+Existing MCP clients can keep using `serve` and the same `meli_*` tools. Preserve the state directory when upgrading. Run `install` only for optional MCP registration.

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /mercadolibre-mcp/
+Sitemap: https://fedeclavero.github.io/mercadolibre-mcp/sitemap.xml

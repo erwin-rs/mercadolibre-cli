@@ -10,4 +10,8 @@ La API genérica amplía la cobertura de rutas JSON bajo `https://api.mercadolib
 
 Antes de publicar un opt-in, confirma que el producto y la variante sean exactos. Al actualizar datos de User Products, considera la propagación a ítems relacionados. Para stock distribuido, usa el endpoint y encabezado de versión aplicables y coordina con la fuente de inventario. No reintentes ciegamente una escritura de resultado incierto.
 
-Al agregar una herramienta: descripción que empiece con "USÁ ESTA TOOL PARA ..." y un ejemplo de argumentos, esquema en `src/data/mcp_contract.json`, entrada en el catálogo de `src/data/recipes.json`, receta si corresponde y conteo de tools en README. Al agregar un cliente al instalador, verifica su ruta y formato en su documentación oficial y extiende las pruebas de `src/installer.rs` y `tests/install.rs`.
+Al agregar una herramienta: descripción breve y ejemplo de argumentos, esquema en `src/data/mcp_contract.json`, entrada en el catálogo de `src/data/recipes.json`, receta si corresponde y conteo de tools en README. Al agregar un cliente al instalador, verifica su ruta y formato en su documentación oficial y extiende las pruebas de `src/installer.rs` y `tests/install.rs`.
+
+Las consultas GET declarativas se definen en `src/data/routes.json` con la URL de documentación, la ruta, los parámetros y las cabeceras. Las reglas de credenciales, reintentos y auditoría se comparten con el cliente existente. Los parámetros de ruta se validan como segmentos individuales. Las cabeceras adicionales admitidas son `x-format-new`, `x-version` y `api-version`.
+
+Regenerá el sitio con `python3 site/build.py` y comprobá las páginas con `python3 site/check.py`. GitHub Pages publica `main/docs`. El archivo robots.txt de un proyecto no controla todo el dominio github.io. Los enlaces HTML, el sitemap, las URL canónicas y el catálogo JSON quedan disponibles en la ruta del proyecto.

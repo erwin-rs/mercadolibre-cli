@@ -1,0 +1,19 @@
+# Mercado Libre CLI
+
+> CLI para agentes de IA que pueden ejecutar comandos locales. Integra Cli-craft y conserva compatibilidad MCP. Proyecto independiente de Mercado Libre.
+
+## Para agentes
+
+- [Instalación y verificación](https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md)
+- [Catálogo de comandos y esquemas JSON](https://fedeclavero.github.io/mercadolibre-mcp/commands.json)
+- [Código y restricciones](https://github.com/fedeclavero/mercadolibre-mcp)
+- [Ejecutables y SHA-256](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest)
+
+## Guías para vendedores
+
+- [Tu tienda de Mercado Libre, en una charla.](https://fedeclavero.github.io/mercadolibre-mcp/) — Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con Cli-craft.
+- [Conectá Mercado Libre a tu IA](https://fedeclavero.github.io/mercadolibre-mcp/windows/) — Copiá el pedido para tu agente local. Conocé qué hace la IA en Windows, cuándo interviene el titular y cómo conservar una conexión anterior.
+- [Seis pedidos para tu día de ventas](https://fedeclavero.github.io/mercadolibre-mcp/ejemplos/) — Usá ejemplos listos para consultar stock, envíos y reclamos, preparar respuestas y evaluar promociones con tu agente de IA de Mercado Libre.
+- [Qué acceso le das a tu agente](https://fedeclavero.github.io/mercadolibre-mcp/permisos/) — Qué datos puede leer el agente, cuándo hace falta autorización y qué controles tiene Mercado Libre CLI para publicaciones, mensajes y promociones.
+- [Los 75 comandos de Mercado Libre CLI](https://fedeclavero.github.io/mercadolibre-mcp/comandos/) — Buscá comandos de Cli-craft por tarea, nombre o parámetro. Consultá los campos obligatorios y la equivalencia con las herramientas MCP de Mercado Libre.
+- [Qué cubre la API para vendedores](https://fedeclavero.github.io/mercadolibre-mcp/api/) — Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.

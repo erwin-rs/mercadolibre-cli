@@ -1,4 +1,10 @@
-# Instalación y conexión
+# Conectar Mercado Libre con tu IA
+
+Copiá el [pedido para tu agente](https://fedeclavero.github.io/mercadolibre-mcp/windows/). Tu agente verifica la descarga, comprueba si ya tenés una conexión y te guía si necesitás autorizarla. Las instrucciones técnicas para cualquier agente con terminal están en [AGENT_INSTALL.md](AGENT_INSTALL.md). Para la CLI alcanza con el binario verificado.
+
+## Registro opcional de un cliente MCP
+
+Los pasos siguientes solo se aplican si también querés un servidor MCP.
 
 ## Windows 11
 
@@ -39,7 +45,7 @@ ML authorize
 ML doctor
 ```
 
-`setup` pide el Client Secret sin mostrarlo y guarda la configuración con permisos privados y también acepta las variables `MELI_CLIENT_ID`, `MELI_CLIENT_SECRET`, `MELI_REDIRECT_URI`, `MELI_COUNTRY` y `MELI_PKCE`. `authorize` abre el navegador, captura el permiso en `https://localhost` (el navegador avisa del certificado de localhost: es normal; Avanzado y Continuar) y guarda el token. Si la URI no es local o el puerto está ocupado, usa `ML authorize --start`, autoriza, copia la URL completa de la barra de direcciones y ejecuta `ML authorize --finish --callback-url '<URL>'`. `doctor` revisa todo y dice el próximo paso.
+`setup` pide el Client Secret sin mostrarlo y guarda la configuración con permisos privados y también acepta las variables `MELI_CLIENT_ID`, `MELI_CLIENT_SECRET`, `MELI_REDIRECT_URI`, `MELI_COUNTRY` y `MELI_PKCE`. `authorize` abre el navegador, captura el permiso en `https://localhost` (verificá que el dominio y la dirección de retorno coincidan con los configurados) y guarda el token. Si la URI no es local o el puerto está ocupado, usa `ML authorize --start`, autoriza, completá el retorno en una sesión local privada. `doctor` revisa todo y dice el próximo paso.
 
 ### 3. Registrar en tu cliente de IA
 
