@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
 title Instalar Mercado Libre MCP
 
-set "origen=%~dp0mercadolibre-mcp.exe"
+set "origen=%~dp0cli-craft-mercadolibre.exe"
 set "carpeta=%LOCALAPPDATA%\Programs\mercadolibre-mcp"
 set "destino=%carpeta%\mercadolibre-mcp.exe"
 if not exist "%origen%" (

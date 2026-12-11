@@ -13,7 +13,11 @@ $env:AGY_CONFIG_DIR = Join-Path $root 'Agy'
 $env:MELI_MCP_STATE_DIR = Join-Path $root 'Estado'
 $package = Join-Path $root 'Archivo extraido'
 Expand-Archive -LiteralPath $Zip -DestinationPath $package
-$exe = Join-Path $package 'mercadolibre-mcp.exe'
+$exe = Join-Path $package 'cli-craft-mercadolibre.exe'
+$catalog = & $exe tools --json | Out-String | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or $catalog.count -ne 75) { throw 'Discovery failed' }
+$check = '{"shipment_id":"123"}' | & $exe call shipment-history --stdin --dry-run | Out-String | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $check.dry_run) { throw 'CLI validation failed' }
 $setup = 'fixture-secret' | & $exe setup --client-id 42 --client-secret-stdin --json
 if ($LASTEXITCODE -ne 0 -or -not ($setup | Out-String | ConvertFrom-Json).ok) { throw 'Setup failed' }
 # Use a synthetic prior authorization to run the installer without contacting Mercado Libre.
@@ -35,6 +39,6 @@ if (-not $codex.Contains('[mcp_servers.mercadolibre]') -or -not $codex.Contains(
 $antigravity = Get-Content -Encoding UTF8 -Raw (Join-Path $env:ANTIGRAVITY_CONFIG_DIR 'mcp_config.json') | ConvertFrom-Json
 if ($antigravity.mcpServers.mercadolibre.command -ne $installed -or $antigravity.mcpServers.mercadolibre.args[0] -ne 'serve') { throw 'Invalid Antigravity entry' }
 $report = & $installed install --client all --json | Out-String | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or -not $report.ok -or $report.launch_check.tools -ne 49 -or $report.installed.Count -lt 3) {
+if ($LASTEXITCODE -ne 0 -or -not $report.ok -or $report.launch_check.tools -ne 75 -or $report.installed.Count -lt 3) {
     throw 'MCP startup, discovery, or client registration failed'
 }

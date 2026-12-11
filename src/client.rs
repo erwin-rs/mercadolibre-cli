@@ -309,12 +309,12 @@ fn request_url(origin: &str, path: &str, query: &Value) -> Result<Url> {
 
 fn checked_headers(value: &Value) -> Result<reqwest::header::HeaderMap> {
     use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-    const ERROR: &str = "Solo se admiten las cabeceras x-version y x-format-new. Próximo paso: quitá las demás cabeceras.";
+    const ERROR: &str = "Solo se admiten las cabeceras x-version, api-version y x-format-new. Próximo paso: quitá las demás cabeceras.";
     let mut headers = HeaderMap::new();
     if let Some(entries) = value.as_object() {
         for (key, value) in entries {
             let key = key.to_ascii_lowercase();
-            if !matches!(key.as_str(), "x-version" | "x-format-new") {
+            if !matches!(key.as_str(), "x-version" | "api-version" | "x-format-new") {
                 bail!("{ERROR}");
             }
             let name = HeaderName::from_bytes(key.as_bytes())?;

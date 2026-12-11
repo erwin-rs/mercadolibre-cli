@@ -266,6 +266,7 @@ pub async fn call(api: &Api, name: &str, a: &Value, local_files: bool) -> Result
         | "meli_my_items"
         | "meli_combo_plan"
         | "meli_upload_picture" => workflows::call(api, name, a, local_files).await,
+        _ if let Some(route) = crate::routes::find(name) => route.run(api, a).await,
         _ => bail!("Herramienta desconocida. Próximo paso: llamá meli_start_here."),
     }
 }

@@ -48,6 +48,14 @@ impl Server {
         })
     }
 
+    pub fn tools(&self) -> &[Tool] {
+        &self.contract.tools
+    }
+
+    pub async fn execute(&self, name: &str, args: &Value) -> Result<Value> {
+        tools::call(&self.api, name, args, self.local_files).await
+    }
+
     pub async fn stdio(self) -> Result<()> {
         self.serve(rmcp::transport::stdio())
             .await?
@@ -56,7 +64,7 @@ impl Server {
         Ok(())
     }
 
-    fn arguments(&self, name: &str, args: Option<JsonObject>) -> Result<Value> {
+    pub fn arguments(&self, name: &str, args: Option<JsonObject>) -> Result<Value> {
         let schema = self.inputs.get(name).ok_or_else(|| {
             anyhow!("Herramienta desconocida. Próximo paso: llamá meli_start_here.")
         })?;
@@ -100,7 +108,7 @@ impl Server {
                 "image/png",
             )]));
         }
-        let result = tools::call(&self.api, name, &args, self.local_files).await?;
+        let result = self.execute(name, &args).await?;
         if self
             .contract
             .tools

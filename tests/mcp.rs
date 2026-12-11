@@ -121,7 +121,7 @@ async fn streamable_http_can_discover_and_call_mcp_and_revokes_rotated_tokens() 
             .await?,
     )
     .await?;
-    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(49));
+    assert_eq!(list["result"]["tools"].as_array().map(Vec::len), Some(75));
     let audit = rpc(request(json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"meli_catalog_audit","arguments":{"export_csv":true}}})).send().await?).await?;
     assert_eq!(audit["result"]["isError"], true);
     assert!(
@@ -168,5 +168,132 @@ async fn streamable_http_can_discover_and_call_mcp_and_revokes_rotated_tokens() 
             .status(),
         StatusCode::UNAUTHORIZED
     );
+    Ok(())
+}
+
+#[test]
+fn native_cli_tools_describe_and_exec_work_without_mcp_server() -> anyhow::Result<()> {
+    let state = tempfile::tempdir()?;
+    let out_file = state.path().join("find.json");
+
+    let tools = Command::new(BINARY)
+        .args(["tools", "--search", "catalog_audit", "--json"])
+        .output()?;
+    assert!(
+        tools.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&tools.stderr)
+    );
+    let tools_json: Value = serde_json::from_slice(&tools.stdout)?;
+    assert_eq!(tools_json["count"], 1);
+    assert_eq!(tools_json["tools"][0]["tool"], "meli_catalog_audit");
+
+    let desc = Command::new(BINARY)
+        .args(["describe", "catalog-audit"])
+        .output()?;
+    assert!(
+        desc.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&desc.stderr)
+    );
+    let desc_json: Value = serde_json::from_slice(&desc.stdout)?;
+    assert_eq!(desc_json["name"], "meli_catalog_audit");
+
+    let exec_res = Command::new(BINARY)
+        .env("MELI_MCP_STATE_DIR", state.path())
+        .args([
+            "exec",
+            "find-tool",
+            "--arg",
+            "query=stock",
+            "--out",
+            out_file.to_str().unwrap(),
+        ])
+        .output()?;
+    assert!(
+        exec_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&exec_res.stderr)
+    );
+    let summary: Value = serde_json::from_slice(&exec_res.stdout)?;
+    assert_eq!(summary["saved"], out_file.display().to_string());
+    assert!(out_file.exists());
+
+    let env_res = Command::new(BINARY)
+        .env("MELI_MCP_STATE_DIR", state.path())
+        .args(["exec", "meli_start_here", "--envelope"])
+        .output()?;
+    assert!(
+        env_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&env_res.stderr)
+    );
+    let env_json: Value = serde_json::from_slice(&env_res.stdout)?;
+    assert_eq!(env_json["ok"], true);
+    assert_eq!(env_json["result"]["isError"], false);
+    Ok(())
+}
+
+#[test]
+fn craft_cli_validates_without_credentials_or_writes() -> anyhow::Result<()> {
+    let state = tempfile::tempdir()?;
+    let run = |args: &[&str], ok: bool| -> anyhow::Result<Value> {
+        let out = Command::new(BINARY)
+            .env("MELI_MCP_STATE_DIR", state.path())
+            .args(args)
+            .output()?;
+        assert_eq!(out.status.success(), ok, "{out:?}");
+        Ok(serde_json::from_slice(&out.stdout)?)
+    };
+    let first = run(&["schema", "--limit", "2", "--fields", "command"], true)?;
+    assert_eq!(first["next_cursor"], "offset:2");
+    assert_eq!(first["tools"][0].as_object().unwrap().len(), 1);
+    assert_eq!(
+        run(
+            &["shipment-costs", "--arg", "shipment_id=123", "--dry-run"],
+            true
+        )?["requires_confirmation"],
+        false
+    );
+    assert_eq!(
+        run(
+            &[
+                "call",
+                "update-item",
+                "--params",
+                r#"{"item_id":"MLA1","changes":{"price":12}}"#,
+                "--dry-run"
+            ],
+            true
+        )?["requires_confirmation"],
+        true
+    );
+    assert!(
+        run(
+            &[
+                "update-item",
+                "--params",
+                r#"{"item_id":"MLA1","changes":{"price":12}}"#
+            ],
+            false
+        )?["error"]
+            .as_str()
+            .unwrap()
+            .contains("--confirm")
+    );
+    run(
+        &[
+            "api-request",
+            "--arg",
+            "path=https://example.com",
+            "--arg",
+            "method=GET",
+            "--dry-run",
+        ],
+        false,
+    )?;
+    run(&["shipment-history", "--dry-run"], false)?;
+    run(&["claim", "--arg", "claim_id=../bad", "--dry-run"], false)?;
+    assert_eq!(std::fs::read_dir(state.path())?.count(), 0);
     Ok(())
 }

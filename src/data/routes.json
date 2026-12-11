@@ -1,0 +1,213 @@
+{
+  "meli_shipment_history": {
+    "path": "/shipments/{shipment_id}/history",
+    "query": [],
+    "fixed": {},
+    "headers": {
+      "x-format-new": "true"
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios"
+  },
+  "meli_shipment_delays": {
+    "path": "/shipments/{shipment_id}/delays",
+    "query": [],
+    "fixed": {},
+    "headers": {
+      "x-format-new": "true"
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios"
+  },
+  "meli_shipment_items": {
+    "path": "/shipments/{shipment_id}/items",
+    "query": [],
+    "fixed": {},
+    "headers": {
+      "x-format-new": "true"
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios"
+  },
+  "meli_shipment_costs": {
+    "path": "/shipments/{shipment_id}/costs",
+    "query": [],
+    "fixed": {},
+    "headers": {
+      "x-format-new": "true"
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios"
+  },
+  "meli_pack": {
+    "path": "/packs/{pack_id}",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestion-packs"
+  },
+  "meli_claim": {
+    "path": "/post-purchase/v1/claims/{claim_id}",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/que-es-un-reclamo"
+  },
+  "meli_claim_returns": {
+    "path": "/post-purchase/v2/claims/{claim_id}/returns",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/gestionar-devoluciones"
+  },
+  "meli_billing_details": {
+    "path": "/billing/integration/group/ML/order/details",
+    "query": [
+      "order_ids"
+    ],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/provisiones"
+  },
+  "meli_full_stock": {
+    "path": "/inventories/{inventory_id}/stock/fulfillment",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/envios-fulfillment"
+  },
+  "meli_item_prices": {
+    "path": "/items/{item_id}/prices",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/api-de-precios"
+  },
+  "meli_price_to_win": {
+    "path": "/items/{item_id}/price_to_win",
+    "query": [],
+    "fixed": {
+      "version": "v2"
+    },
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/competencia-en-catalogo"
+  },
+  "meli_listing_fees": {
+    "path": "/sites/{site_id}/listing_prices",
+    "query": [
+      "category_id",
+      "price"
+    ],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/comision-por-vender"
+  },
+  "meli_shipping_options": {
+    "path": "/items/{item_id}/shipping_options",
+    "query": [
+      "zip_code"
+    ],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/costos-de-envios"
+  },
+  "meli_item_variations": {
+    "path": "/items/{item_id}/variations",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/variaciones"
+  },
+  "meli_item_reviews": {
+    "path": "/reviews/item/{item_id}",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/opiniones-sobre-producto"
+  },
+  "meli_item_visits": {
+    "path": "/items/{item_id}/visits/time_window",
+    "query": [
+      "last"
+    ],
+    "fixed": {
+      "unit": "day"
+    },
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/recurso-de-visitas"
+  },
+  "meli_technical_specs": {
+    "path": "/categories/{category_id}/technical_specs/input",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/atributos"
+  },
+  "meli_predict_category": {
+    "path": "/sites/{site_id}/domain_discovery/search",
+    "query": [
+      "q"
+    ],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/categoriza-productos"
+  },
+  "meli_listing_types": {
+    "path": "/sites/{site_id}/listing_types",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/tipos-de-publicacion-y-actualizaciones-de-articulos"
+  },
+  "meli_site_categories": {
+    "path": "/sites/{site_id}/categories",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/dominios-y-categorias"
+  },
+  "meli_sites": {
+    "path": "/sites",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/dominios-y-categorias"
+  },
+  "meli_currencies": {
+    "path": "/currencies",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/ubicacion-y-monedas"
+  },
+  "meli_seller_profile": {
+    "path": "/users/{user_id}",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/reputacion-de-vendedores"
+  },
+  "meli_official_stores": {
+    "path": "/users/{user_id}/brands",
+    "query": [],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/Tienda-oficial"
+  },
+  "meli_missed_feeds": {
+    "path": "/missed_feeds",
+    "query": [
+      "app_id"
+    ],
+    "fixed": {},
+    "headers": {},
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/productos-recibe-notificaciones"
+  },
+  "meli_advertisers": {
+    "path": "/advertising/advertisers",
+    "query": [
+      "product_id"
+    ],
+    "fixed": {},
+    "headers": {
+      "api-version": "1"
+    },
+    "source": "https://developers.mercadolibre.com.ar/es_ar/administra-proyectos-aplicaciones/display"
+  }
+}

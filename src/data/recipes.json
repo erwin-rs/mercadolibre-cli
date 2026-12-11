@@ -244,6 +244,136 @@
       "generico",
       "Último recurso: llamar cualquier endpoint de la API oficial de Mercado Libre.",
       "api generica endpoint otro recurso request"
+    ],
+    "meli_shipment_history": [
+      "envíos",
+      "Reconstruí los cambios de estado de un envío.",
+      "shipment history envíos reconstruí los cambios de estado de un envío."
+    ],
+    "meli_shipment_delays": [
+      "envíos",
+      "Consultá demoras del envío. Un 404 puede indicar que no hay retrasos.",
+      "shipment delays envíos consultá demoras del envío. un 404 puede indicar que no hay retrasos."
+    ],
+    "meli_shipment_items": [
+      "envíos",
+      "Identificá los artículos y las cantidades del paquete.",
+      "shipment items envíos identificá los artículos y las cantidades del paquete."
+    ],
+    "meli_shipment_costs": [
+      "envíos",
+      "Consultá los costos del envío y cómo se reparten.",
+      "shipment costs envíos consultá los costos del envío y cómo se reparten."
+    ],
+    "meli_pack": [
+      "pedidos",
+      "Reuní las órdenes de un mismo carrito.",
+      "pack pedidos reuní las órdenes de un mismo carrito."
+    ],
+    "meli_claim": [
+      "posventa",
+      "Consultá el estado y el motivo de un reclamo.",
+      "claim posventa consultá el estado y el motivo de un reclamo."
+    ],
+    "meli_claim_returns": [
+      "posventa",
+      "Buscá la devolución asociada a un reclamo.",
+      "claim returns posventa buscá la devolución asociada a un reclamo."
+    ],
+    "meli_billing_details": [
+      "facturación",
+      "Consultá cargos y bonificaciones por número de orden.",
+      "billing details facturación consultá cargos y bonificaciones por número de orden."
+    ],
+    "meli_full_stock": [
+      "stock",
+      "Revisá las existencias de un inventario en Full.",
+      "full stock stock revisá las existencias de un inventario en full."
+    ],
+    "meli_item_prices": [
+      "precios",
+      "Consultá los precios registrados para una publicación.",
+      "item prices precios consultá los precios registrados para una publicación."
+    ],
+    "meli_price_to_win": [
+      "precios",
+      "Consultá el precio para competir en catálogo.",
+      "price to win precios consultá el precio para competir en catálogo."
+    ],
+    "meli_listing_fees": [
+      "precios",
+      "Estimá comisiones de venta por sitio, categoría y precio.",
+      "listing fees precios estimá comisiones de venta por sitio, categoría y precio."
+    ],
+    "meli_shipping_options": [
+      "envíos",
+      "Cotizá opciones de envío para un código postal.",
+      "shipping options envíos cotizá opciones de envío para un código postal."
+    ],
+    "meli_item_variations": [
+      "publicaciones",
+      "Listá las variaciones de una publicación.",
+      "item variations publicaciones listá las variaciones de una publicación."
+    ],
+    "meli_item_reviews": [
+      "publicaciones",
+      "Leé opiniones sobre el producto publicado.",
+      "item reviews publicaciones leé opiniones sobre el producto publicado."
+    ],
+    "meli_item_visits": [
+      "publicaciones",
+      "Consultá visitas diarias de una publicación durante los últimos 1 a 60 días.",
+      "item visits publicaciones consultá visitas diarias de una publicación durante los últimos 1 a 60 días."
+    ],
+    "meli_technical_specs": [
+      "publicaciones",
+      "Identificá los campos de la ficha técnica de una categoría.",
+      "technical specs publicaciones identificá los campos de la ficha técnica de una categoría."
+    ],
+    "meli_predict_category": [
+      "publicaciones",
+      "Buscá el dominio y la categoría a partir del título del producto.",
+      "predict category publicaciones buscá el dominio y la categoría a partir del título del producto."
+    ],
+    "meli_listing_types": [
+      "publicaciones",
+      "Listá los tipos de publicación del país.",
+      "listing types publicaciones listá los tipos de publicación del país."
+    ],
+    "meli_site_categories": [
+      "publicaciones",
+      "Consultá las categorías principales de un sitio.",
+      "site categories publicaciones consultá las categorías principales de un sitio."
+    ],
+    "meli_sites": [
+      "cuenta",
+      "Identificá los sitios de Mercado Libre y sus países.",
+      "sites cuenta identificá los sitios de mercado libre y sus países."
+    ],
+    "meli_currencies": [
+      "cuenta",
+      "Listá las monedas y sus decimales.",
+      "currencies cuenta listá las monedas y sus decimales."
+    ],
+    "meli_seller_profile": [
+      "cuenta",
+      "Consultá el perfil y la reputación del vendedor.",
+      "seller profile cuenta consultá el perfil y la reputación del vendedor."
+    ],
+    "meli_official_stores": [
+      "cuenta",
+      "Buscá las tiendas oficiales vinculadas al usuario.",
+      "official stores cuenta buscá las tiendas oficiales vinculadas al usuario."
+    ],
+    "meli_missed_feeds": [
+      "cuenta",
+      "Recuperá notificaciones perdidas por la aplicación.",
+      "missed feeds cuenta recuperá notificaciones perdidas por la aplicación."
+    ],
+    "meli_advertisers": [
+      "publicidad",
+      "Listá los anunciantes disponibles para Product Ads, Display o Brand Ads.",
+      "advertisers publicidad listá los anunciantes disponibles para product ads, display o brand ads."
     ]
   },
   "synonyms": {
@@ -327,7 +457,8 @@
       "catalogo": "Catálogo de Mercado Libre",
       "auditoria-catalogo": "Auditar todas las publicaciones y exportar coincidencias",
       "stock": "Consultar o cambiar stock",
-      "diagnostico": "Algo falla (401, 403, permisos, conexión)"
+      "diagnostico": "Algo falla (401, 403, permisos, conexión)",
+      "demoras": "Investigar la demora de un paquete"
     },
     "como_leer_una_receta": "meli_get_recipe {\"recipe_id\": \"combos\"}",
     "tools_por_area": {
@@ -367,6 +498,26 @@
         {
           "tool": "meli_account",
           "para": "Ver la cuenta de Mercado Libre conectada (id, apodo, país)."
+        },
+        {
+          "tool": "meli_sites",
+          "para": "Identificá los sitios de Mercado Libre y sus países."
+        },
+        {
+          "tool": "meli_currencies",
+          "para": "Listá las monedas y sus decimales."
+        },
+        {
+          "tool": "meli_seller_profile",
+          "para": "Consultá el perfil y la reputación del vendedor."
+        },
+        {
+          "tool": "meli_official_stores",
+          "para": "Buscá las tiendas oficiales vinculadas al usuario."
+        },
+        {
+          "tool": "meli_missed_feeds",
+          "para": "Recuperá notificaciones perdidas por la aplicación."
         }
       ],
       "publicaciones": [
@@ -413,6 +564,34 @@
         {
           "tool": "meli_item_performance",
           "para": "Ver calidad de la publicación y qué mejorar."
+        },
+        {
+          "tool": "meli_item_variations",
+          "para": "Listá las variaciones de una publicación."
+        },
+        {
+          "tool": "meli_item_reviews",
+          "para": "Leé opiniones sobre el producto publicado."
+        },
+        {
+          "tool": "meli_item_visits",
+          "para": "Consultá visitas diarias de una publicación durante los últimos 1 a 60 días."
+        },
+        {
+          "tool": "meli_technical_specs",
+          "para": "Identificá los campos de la ficha técnica de una categoría."
+        },
+        {
+          "tool": "meli_predict_category",
+          "para": "Buscá el dominio y la categoría a partir del título del producto."
+        },
+        {
+          "tool": "meli_listing_types",
+          "para": "Listá los tipos de publicación del país."
+        },
+        {
+          "tool": "meli_site_categories",
+          "para": "Consultá las categorías principales de un sitio."
         }
       ],
       "fotos": [
@@ -465,6 +644,10 @@
         {
           "tool": "meli_get_shipment",
           "para": "Ver un envío."
+        },
+        {
+          "tool": "meli_pack",
+          "para": "Reuní las órdenes de un mismo carrito."
         }
       ],
       "preguntas": [
@@ -523,6 +706,10 @@
         {
           "tool": "meli_user_product_stock",
           "para": "Ver el stock por ubicación de un User Product."
+        },
+        {
+          "tool": "meli_full_stock",
+          "para": "Revisá las existencias de un inventario en Full."
         }
       ],
       "negocio": [
@@ -547,6 +734,64 @@
         {
           "tool": "meli_api_request",
           "para": "Último recurso: llamar cualquier endpoint de la API oficial de Mercado Libre."
+        }
+      ],
+      "envíos": [
+        {
+          "tool": "meli_shipment_history",
+          "para": "Reconstruí los cambios de estado de un envío."
+        },
+        {
+          "tool": "meli_shipment_delays",
+          "para": "Consultá demoras del envío. Un 404 puede indicar que no hay retrasos."
+        },
+        {
+          "tool": "meli_shipment_items",
+          "para": "Identificá los artículos y las cantidades del paquete."
+        },
+        {
+          "tool": "meli_shipment_costs",
+          "para": "Consultá los costos del envío y cómo se reparten."
+        },
+        {
+          "tool": "meli_shipping_options",
+          "para": "Cotizá opciones de envío para un código postal."
+        }
+      ],
+      "posventa": [
+        {
+          "tool": "meli_claim",
+          "para": "Consultá el estado y el motivo de un reclamo."
+        },
+        {
+          "tool": "meli_claim_returns",
+          "para": "Buscá la devolución asociada a un reclamo."
+        }
+      ],
+      "facturación": [
+        {
+          "tool": "meli_billing_details",
+          "para": "Consultá cargos y bonificaciones por número de orden."
+        }
+      ],
+      "precios": [
+        {
+          "tool": "meli_item_prices",
+          "para": "Consultá los precios registrados para una publicación."
+        },
+        {
+          "tool": "meli_price_to_win",
+          "para": "Consultá el precio para competir en catálogo."
+        },
+        {
+          "tool": "meli_listing_fees",
+          "para": "Estimá comisiones de venta por sitio, categoría y precio."
+        }
+      ],
+      "publicidad": [
+        {
+          "tool": "meli_advertisers",
+          "para": "Listá los anunciantes disponibles para Product Ads, Display o Brand Ads."
         }
       ]
     },
@@ -1135,6 +1380,39 @@
       ],
       "rules": [
         "Los permisos de la app se tildan en el DevCenter de tu país (por ejemplo https://developers.mercadolibre.com.ar/devcenter)."
+      ]
+    },
+    "demoras": {
+      "title": "Investigar la demora de un paquete",
+      "when": "El comprador pregunta por un envío demorado.",
+      "steps": [
+        {
+          "n": 1,
+          "tool": "meli_shipment_items",
+          "args": {
+            "shipment_id": "40000000000"
+          },
+          "note": "Verificá que el paquete incluya la compra."
+        },
+        {
+          "n": 2,
+          "tool": "meli_shipment_history",
+          "args": {
+            "shipment_id": "40000000000"
+          },
+          "note": "Buscá el último estado registrado."
+        },
+        {
+          "n": 3,
+          "tool": "meli_shipment_delays",
+          "args": {
+            "shipment_id": "40000000000"
+          },
+          "note": "Si devuelve Delays Not Found, no hay demora registrada. No prometas una fecha."
+        }
+      ],
+      "rules": [
+        "No envíes mensajes sin autorización."
       ]
     }
   }

@@ -1,9 +1,10 @@
 [package]
 name = "mercadolibre-mcp"
-version = "0.3.3"
+version = "0.4.0"
+publish = false
 edition = "2024"
 rust-version = "1.89"
-description = "Servidor MCP para vendedores de Mercado Libre"
+description = "CLI de Mercado Libre para agentes y vendedores, con Cli-craft y MCP"
 license = "MIT"
 repository = "https://github.com/fedeclavero/mercadolibre-mcp"
 include = [
@@ -19,6 +20,7 @@ include = [
 ]
 
 [dependencies]
+cli-craft = { git = "https://github.com/fedeclavero/Cli-craft.git", tag = "v0.1.0" }
 anyhow = "1"
 axum = "0.8"
 base64 = "0.22"

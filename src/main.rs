@@ -1,6 +1,7 @@
 mod auth;
 mod business;
 mod catalog_audit;
+mod cli_exec;
 mod client;
 mod doctor;
 mod guidance;
@@ -8,6 +9,7 @@ mod http;
 mod images;
 mod installer;
 mod onboarding;
+mod routes;
 mod server;
 mod state;
 mod tools;
@@ -22,7 +24,7 @@ use serde_json::{Value, json};
 #[derive(Parser)]
 #[command(
     version,
-    about = "Servidor MCP de Mercado Libre y su instalación guiada (docs/AGENT_INSTALL.md)"
+    about = "Mercado Libre CLI · Cli-craft | tools, describe NOMBRE, call NOMBRE --dry-run | MCP opcional"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -52,6 +54,14 @@ enum Command {
     Devcenter(onboarding::DevcenterArgs),
     /// Muestra o rota el token del transporte HTTP.
     HttpToken(http::TokenArgs),
+    /// Lista las herramientas disponibles (modo CLI nativo directo).
+    #[command(visible_alias = "schema")]
+    Tools(cli_exec::ToolsArgs),
+    /// Muestra el esquema JSON de una herramienta.
+    Describe(cli_exec::DescribeArgs),
+    /// Ejecuta cualquier herramienta directamente en Rust (sin servidor MCP ni daemon).
+    #[command(visible_alias = "call")]
+    Exec(cli_exec::ExecArgs),
 }
 
 #[derive(Args)]
@@ -91,6 +101,8 @@ impl Command {
             Self::Install(args) => args.json,
             Self::Devcenter(args) => args.json,
             Self::HttpToken(args) => args.json,
+            Self::Tools(args) => args.json,
+            Self::Describe(_) | Self::Exec(_) => true,
             Self::Onboard | Self::Check | Self::Serve(_) => false,
         }
     }
@@ -128,6 +140,9 @@ impl Command {
             Self::Install(args) => return args.run().await,
             Self::Devcenter(args) => args.run().await?,
             Self::HttpToken(args) => args.run()?,
+            Self::Tools(args) => return args.run(),
+            Self::Describe(args) => return args.run(),
+            Self::Exec(args) => return args.run().await,
         }
         Ok(ExitCode::SUCCESS)
     }
@@ -135,7 +150,28 @@ impl Command {
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    let command = Cli::parse().command;
+    let mut argv: Vec<_> = std::env::args_os().collect();
+    if argv.len() == 1 {
+        argv.push("--help".into());
+    }
+    if argv.len() == 3 && argv[1] == "--version" && argv[2] == "--json" {
+        println!(
+            "{}",
+            json!({"name":"cli-craft-mercadolibre","version":env!("CARGO_PKG_VERSION"),"runtime":"cli-craft 0.1.0"})
+        );
+        return ExitCode::SUCCESS;
+    }
+    let first = argv[1].to_string_lossy();
+    if !first.starts_with('-')
+        && (first != "catalog-audit" || argv.iter().any(|s| s == "--dry-run" || s == "--params"))
+        && let Ok(s) = server::Server::new(true)
+        && s.tools()
+            .iter()
+            .any(|t| t.name.as_ref() == first || cli_exec::slugify(t.name.as_ref()) == first)
+    {
+        argv.insert(1, "call".into());
+    }
+    let command = Cli::parse_from(argv).command;
     let as_json = command.json();
     match command.run().await {
         Ok(code) => code,

@@ -1,6 +1,8 @@
 name: CI
 on:
   push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md', 'llms.txt', 'site/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -34,9 +36,12 @@ jobs:
         run: cargo +stable clippy --locked --all-targets -- -D warnings
       - name: Run tests
         run: cargo +stable test --locked --all-targets
-      - name: Verify Cargo package
+      - name: Verify source archive with pinned Cli-craft
         if: runner.os == 'Linux'
-        run: cargo +stable package --locked --no-verify
+        run: |
+          mkdir -p "$RUNNER_TEMP/meli-source"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/meli-source"
+          CARGO_TARGET_DIR="$PWD/target" cargo +stable check --locked --manifest-path "$RUNNER_TEMP/meli-source/Cargo.toml"
       - name: Build executable
         if: runner.os != 'Windows'
         run: cargo +stable build --locked --release
@@ -52,8 +57,8 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           mkdir -p package
-          cp target/release/mercadolibre-mcp LICENSE package/
-          tar -czf "mercadolibre-mcp-${PLATFORM}.tar.gz" -C package mercadolibre-mcp LICENSE
+          cp target/release/mercadolibre-mcp LICENSE LICENSE-Cli-craft package/
+          tar -czf "mercadolibre-mcp-${PLATFORM}.tar.gz" -C package mercadolibre-mcp LICENSE LICENSE-Cli-craft
       - name: Package executable (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -69,7 +74,10 @@ jobs:
           if ($dlls -match '(?im)^\s*(?:vcruntime|msvcp|concrt|vcomp)\w*\.dll\s*$') {
             throw 'The executable depends on the Visual C++ Redistributable'
           }
-          Compress-Archive -LiteralPath $exe,'packaging/windows/Instalar.cmd','LICENSE' -DestinationPath 'mercadolibre-mcp-windows-x86_64.zip'
+          Copy-Item $exe cli-craft-mercadolibre.exe
+          $preview = ./cli-craft-mercadolibre.exe shipment-history --arg shipment_id=123 --dry-run | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or -not $preview.dry_run) { throw 'CLI failed' }
+          Compress-Archive -LiteralPath 'cli-craft-mercadolibre.exe','packaging/windows/Instalar.cmd','packaging/windows/LEEME.txt','LICENSE','LICENSE-Cli-craft' -DestinationPath 'mercadolibre-mcp-windows-x86_64.zip'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mercadolibre-mcp-${{ matrix.platform }}
