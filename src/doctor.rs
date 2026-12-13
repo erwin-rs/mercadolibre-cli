@@ -90,7 +90,7 @@ fn check_config(config: Option<&Value>) -> Check {
     let Some(config) = config else {
         return Check::new(key, "No hay configuración de la app.").fail(
             "error",
-            "Creá la app en el DevCenter (`mercadolibre-mcp devcenter --country ar`) y ejecutá `mercadolibre-mcp setup`.",
+            "Creá la app en el DevCenter (`mercadolibre devcenter --country ar`) y ejecutá `mercadolibre setup`.",
         );
     };
     let missing = ["client_id", "client_secret", "redirect_uri", "country"]
@@ -100,7 +100,7 @@ fn check_config(config: Option<&Value>) -> Check {
     if !missing.is_empty() {
         return Check::new(key, format!("Faltan campos: {}.", missing.join(", "))).fail(
             "error",
-            "Ejecutá `mercadolibre-mcp setup` con todos los datos de la app (docs/AGENT_INSTALL.md, paso 3).",
+            "Ejecutá `mercadolibre setup` con todos los datos de la app (docs/AGENT_INSTALL.md, paso 3).",
         );
     }
     let country = config["country"].as_str().unwrap_or_default();
@@ -108,7 +108,7 @@ fn check_config(config: Option<&Value>) -> Check {
     if auth::devcenter_url(country).is_err() || auth::validate_redirect(redirect).is_err() {
         return Check::new(key, "País o URL de redirección inválidos.").fail(
             "error",
-            "Ejecutá `mercadolibre-mcp setup` otra vez con --country y --redirect-uri correctos.",
+            "Ejecutá `mercadolibre setup` otra vez con --country y --redirect-uri correctos.",
         );
     }
     let pkce = if config["pkce"].as_bool().unwrap_or(false) {
@@ -129,7 +129,7 @@ fn check_token(token: Option<&Value>, checks: &mut Vec<Check>) -> bool {
         checks.push(
             Check::new(key, "La cuenta todavía no está autorizada.").fail(
                 "error",
-                "Ejecutá `mercadolibre-mcp authorize` (docs/AGENT_INSTALL.md, paso 4).",
+                "Ejecutá `mercadolibre authorize` (docs/AGENT_INSTALL.md, paso 4).",
             ),
         );
         return false;
@@ -138,7 +138,7 @@ fn check_token(token: Option<&Value>, checks: &mut Vec<Check>) -> bool {
         checks.push(
             Check::new(key, "La autorización no trae refresh token.").fail(
                 "error",
-                "Habilitá offline_access en la app y ejecutá `mercadolibre-mcp authorize`.",
+                "Habilitá offline_access en la app y ejecutá `mercadolibre authorize`.",
             ),
         );
         return false;
@@ -151,7 +151,7 @@ fn check_token(token: Option<&Value>, checks: &mut Vec<Check>) -> bool {
         checks.push(
             Check::new(key, "La expiración del acceso es inválida.").fail(
                 "error",
-                "Ejecutá `mercadolibre-mcp authorize` para volver a autorizar.",
+                "Ejecutá `mercadolibre authorize` para volver a autorizar.",
             ),
         );
         return false;
@@ -178,7 +178,7 @@ fn check_token(token: Option<&Value>, checks: &mut Vec<Check>) -> bool {
         } else {
             Check::new("permisos", format!("Faltan permisos: {}.", lacking.join(", "))).fail(
                 "error",
-                "Habilitá en el DevCenter todos los permisos funcionales de Mercado Libre y el acceso offline. Ejecutá `mercadolibre-mcp authorize` otra vez.",
+                "Habilitá en el DevCenter todos los permisos funcionales de Mercado Libre y el acceso offline. Ejecutá `mercadolibre authorize` otra vez.",
             )
         };
         checks.push(permissions);
@@ -207,7 +207,7 @@ fn check_clients() -> Check {
     if entries.is_empty() {
         return Check::new(name, "No se detectó ningún cliente MCP conocido.").fail(
             "warn",
-            "Instalá/abrí tu cliente de IA y ejecutá `mercadolibre-mcp install --client <nombre>` (nombres en docs/AGENT_INSTALL.md).",
+            "Instalá/abrí tu cliente de IA y ejecutá `mercadolibre install --client <nombre>` (nombres en docs/AGENT_INSTALL.md).",
         );
     }
     let names: Vec<_> = entries.iter().map(|(name, _)| *name).collect();
@@ -217,7 +217,7 @@ fn check_clients() -> Check {
     )
     .fail(
         "warn",
-        "Ejecutá `mercadolibre-mcp install --client all` y reiniciá el cliente.",
+        "Ejecutá `mercadolibre install --client all` y reiniciá el cliente.",
     )
 }
 
@@ -234,7 +234,7 @@ async fn check_api() -> Check {
         }
         Err(error) => Check::new("api", error.to_string()).fail(
             "error",
-            "Seguí el próximo paso del mensaje. Si dice 401 o 403, ejecutá `mercadolibre-mcp authorize`.",
+            "Seguí el próximo paso del mensaje. Si dice 401 o 403, ejecutá `mercadolibre authorize`.",
         ),
     }
 }
@@ -242,7 +242,7 @@ async fn check_api() -> Check {
 impl DoctorArgs {
     pub(crate) async fn run(self) -> Result<ExitCode> {
         let mut checks = vec![
-            Check::new("version", format!("mercadolibre-mcp {VERSION} (Rust)")),
+            Check::new("version", format!("mercadolibre {VERSION} (Rust)")),
             check_folder(&state::state_dir()),
         ];
         let config = state::load_private("config.json").ok();
@@ -267,7 +267,7 @@ impl DoctorArgs {
                 json!({"ok": ok, "version": VERSION, "checks": checks, "next_step": next_step});
             println!("{}", serde_json::to_string_pretty(&result)?);
         } else {
-            println!("mercadolibre-mcp {VERSION}");
+            println!("mercadolibre {VERSION}");
             for check in &checks {
                 println!(
                     "[{:5}] {}: {}",

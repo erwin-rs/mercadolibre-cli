@@ -15,3 +15,9 @@ Al agregar una herramienta: descripción breve y ejemplo de argumentos, esquema 
 Las consultas GET declarativas se definen en `src/data/routes.json` con la URL de documentación, la ruta, los parámetros y las cabeceras. Las reglas de credenciales, reintentos y auditoría se comparten con el cliente existente. Los parámetros de ruta se validan como segmentos individuales. Las cabeceras adicionales admitidas son `x-format-new`, `x-version` y `api-version`.
 
 Regenerá el sitio con `python3 site/build.py` y comprobá las páginas con `python3 site/check.py`. GitHub Pages publica `main/docs`. El archivo robots.txt de un proyecto no controla todo el dominio github.io. Los enlaces HTML, el sitemap, las URL canónicas y el catálogo JSON quedan disponibles en la ruta del proyecto.
+
+## Mapa de comandos
+
+`src/data/commands.json` guarda únicamente los nombres y las opciones de cada operación. La integración usa el contrato de Rust para tipos, valores por defecto y validación. La compilación y el uso diario son independientes de Cli-craft.
+
+Para reproducir la generación opcional con Cli-craft 0.2, compilá el binario y ejecutá `python3 site/generate_commands.py target/release/mercadolibre`. El script descubre `tools/list` en un directorio de estado temporal y emite el mapa por stdout. Revisá las diferencias antes de incorporarlas. Ejecutá `cargo test --locked --all-targets`, recompilá, regenerá el sitio y corré `python3 site/verify_cli.py target/release/mercadolibre`. Se verifican los esquemas y las simulaciones. La prueba no intenta escrituras ni acredita permisos sobre cuentas reales.

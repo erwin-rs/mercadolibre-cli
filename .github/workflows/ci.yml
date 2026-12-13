@@ -36,7 +36,7 @@ jobs:
         run: cargo +stable clippy --locked --all-targets -- -D warnings
       - name: Run tests
         run: cargo +stable test --locked --all-targets
-      - name: Verify source archive with pinned Cli-craft
+      - name: Verify standalone source archive
         if: runner.os == 'Linux'
         run: |
           mkdir -p "$RUNNER_TEMP/meli-source"
@@ -45,6 +45,11 @@ jobs:
       - name: Build executable
         if: runner.os != 'Windows'
         run: cargo +stable build --locked --release
+      - name: Verify CLI and published catalog without credentials
+        if: runner.os == 'Linux'
+        run: |
+          python3 site/check.py
+          python3 site/verify_cli.py target/release/mercadolibre
       - name: Build standalone Windows executable
         if: runner.os == 'Windows'
         env:
@@ -57,13 +62,17 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           mkdir -p package
-          cp target/release/mercadolibre-mcp LICENSE LICENSE-Cli-craft package/
-          tar -czf "mercadolibre-mcp-${PLATFORM}.tar.gz" -C package mercadolibre-mcp LICENSE LICENSE-Cli-craft
+          cp target/release/mercadolibre LICENSE LICENSE-Cli-craft SKILL.md package/
+          for name in mercadolibre-mcp cli-craft-mercadolibre mercadolibre-tools; do
+            ln -s mercadolibre "package/$name"
+          done
+          package/mercadolibre shipment-history --shipment-id 123 --dry-run
+          tar -czf "mercadolibre-mcp-${PLATFORM}.tar.gz" -C package mercadolibre mercadolibre-mcp cli-craft-mercadolibre mercadolibre-tools SKILL.md LICENSE LICENSE-Cli-craft
       - name: Package executable (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $exe = 'target/x86_64-pc-windows-msvc/release/mercadolibre-mcp.exe'
+          $exe = 'target/x86_64-pc-windows-msvc/release/mercadolibre.exe'
           $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $dumpbin = Get-ChildItem "$vs/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe" | Select-Object -Last 1
@@ -74,10 +83,10 @@ jobs:
           if ($dlls -match '(?im)^\s*(?:vcruntime|msvcp|concrt|vcomp)\w*\.dll\s*$') {
             throw 'The executable depends on the Visual C++ Redistributable'
           }
-          Copy-Item $exe cli-craft-mercadolibre.exe
-          $preview = ./cli-craft-mercadolibre.exe shipment-history --arg shipment_id=123 --dry-run | ConvertFrom-Json
+          Copy-Item $exe mercadolibre.exe
+          $preview = ./mercadolibre.exe shipment-history --shipment-id 123 --dry-run | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or -not $preview.dry_run) { throw 'CLI failed' }
-          Compress-Archive -LiteralPath 'cli-craft-mercadolibre.exe','packaging/windows/Instalar.cmd','packaging/windows/LEEME.txt','LICENSE','LICENSE-Cli-craft' -DestinationPath 'mercadolibre-mcp-windows-x86_64.zip'
+          Compress-Archive -LiteralPath 'mercadolibre.exe','packaging/windows/Instalar.cmd','packaging/windows/LEEME.txt','SKILL.md','LICENSE','LICENSE-Cli-craft' -DestinationPath 'mercadolibre-mcp-windows-x86_64.zip'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mercadolibre-mcp-${{ matrix.platform }}

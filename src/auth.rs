@@ -65,11 +65,11 @@ pub(crate) fn missing_scopes(scopes: &[String]) -> Vec<&'static str> {
 const PENDING_FILE: &str = "pending-auth.json";
 const BAD_REDIRECT: &str = "La URL de redirección debe ser HTTPS, exacta y sin usuario ni fragmento (el DevCenter exige HTTPS). Próximo paso: usá `https://localhost:8765/callback` o la que registraste en la app.";
 const BAD_CALLBACK: &str = "La URL de retorno no corresponde a la configurada. Próximo paso: copiá la URL completa que quedó en la barra del navegador después de autorizar (empieza con la URL de redirección).";
-const BAD_STATE: &str = "No se recibió un código válido o el state no coincide. Próximo paso: ejecutá `mercadolibre-mcp authorize` otra vez y usá la URL de esa vuelta.";
-const DENIED: &str = "Mercado Libre no concedió el permiso. Próximo paso: ejecutá `mercadolibre-mcp authorize` otra vez y aprobá el acceso con la cuenta titular.";
-const CHANGED_CONFIG: &str = "La configuración cambió durante la autorización. Próximo paso: ejecutá `mercadolibre-mcp authorize` otra vez.";
+const BAD_STATE: &str = "No se recibió un código válido o el state no coincide. Próximo paso: ejecutá `mercadolibre authorize` otra vez y usá la URL de esa vuelta.";
+const DENIED: &str = "Mercado Libre no concedió el permiso. Próximo paso: ejecutá `mercadolibre authorize` otra vez y aprobá el acceso con la cuenta titular.";
+const CHANGED_CONFIG: &str = "La configuración cambió durante la autorización. Próximo paso: ejecutá `mercadolibre authorize` otra vez.";
 const EXCHANGE_FAILED: &str =
-    "Falló el intercambio OAuth. Próximo paso: ejecutá `mercadolibre-mcp authorize` otra vez.";
+    "Falló el intercambio OAuth. Próximo paso: ejecutá `mercadolibre authorize` otra vez.";
 
 fn country_domain(country: &str) -> Option<&'static str> {
     Some(match country {
@@ -165,7 +165,7 @@ impl Attempt {
     pub fn url(&self, config: &Value) -> Result<String> {
         let country = config_text(config, "country")?;
         let domain = country_domain(country).ok_or_else(|| {
-            anyhow!("País de la app inválido. Próximo paso: ejecutá `mercadolibre-mcp setup`.")
+            anyhow!("País de la app inválido. Próximo paso: ejecutá `mercadolibre setup`.")
         })?;
         let redirect = config_text(config, "redirect_uri")?;
         let mut url = Url::parse(&format!("https://auth.{domain}/authorization"))?;
@@ -204,7 +204,7 @@ impl Attempt {
 
     pub async fn load(config: &Value) -> Result<Self> {
         let _lock = lock("token").await?;
-        let pending = load_private(PENDING_FILE).map_err(|_| anyhow!("No hay una autorización iniciada. Próximo paso: ejecutá `mercadolibre-mcp authorize --start` y luego `authorize --finish`."))?;
+        let pending = load_private(PENDING_FILE).map_err(|_| anyhow!("No hay una autorización iniciada. Próximo paso: ejecutá `mercadolibre authorize --start` y luego `authorize --finish`."))?;
         let state = pending["state"].as_str().filter(|value| !value.is_empty());
         let verifier = pending["verifier"]
             .as_str()
@@ -226,7 +226,7 @@ impl Attempt {
 
         clear_pending()?;
         bail!(
-            "La autorización iniciada venció o es de otra configuración. Próximo paso: ejecutá `mercadolibre-mcp authorize --start` otra vez."
+            "La autorización iniciada venció o es de otra configuración. Próximo paso: ejecutá `mercadolibre authorize --start` otra vez."
         );
     }
 
@@ -306,7 +306,7 @@ impl Attempt {
         let pending = load_private(PENDING_FILE).unwrap_or_default();
         if pending["state"] != self.state || pending["verifier"] != self.verifier {
             bail!(
-                "El intento de autorización cambió. Próximo paso: usá la última URL de retorno o ejecutá `mercadolibre-mcp authorize --start` de nuevo."
+                "El intento de autorización cambió. Próximo paso: usá la última URL de retorno o ejecutá `mercadolibre authorize --start` de nuevo."
             );
         }
 
@@ -318,7 +318,7 @@ impl Attempt {
             .map_err(|_| anyhow!(EXCHANGE_FAILED))?;
         if !response.status().is_success() {
             bail!(
-                "Mercado Libre rechazó la autorización (HTTP {}). Próximo paso: verificá que la URL de redirección de la app sea exactamente {redirect}, que el APP ID y el Secret sean los de esa app y que hayas entrado con la cuenta principal; después ejecutá `mercadolibre-mcp authorize` otra vez.",
+                "Mercado Libre rechazó la autorización (HTTP {}). Próximo paso: verificá que la URL de redirección de la app sea exactamente {redirect}, que el APP ID y el Secret sean los de esa app y que hayas entrado con la cuenta principal; después ejecutá `mercadolibre authorize` otra vez.",
                 response.status().as_u16()
             );
         }
@@ -331,7 +331,7 @@ impl Attempt {
             .any(|name| token[name].as_str().is_none_or(str::is_empty))
         {
             bail!(
-                "No se recibió refresh token. Próximo paso: en el DevCenter habilitá el acceso offline (offline_access) de la app y ejecutá `mercadolibre-mcp authorize` otra vez."
+                "No se recibió refresh token. Próximo paso: en el DevCenter habilitá el acceso offline (offline_access) de la app y ejecutá `mercadolibre authorize` otra vez."
             );
         }
         let expires_in = token["expires_in"]
@@ -356,7 +356,7 @@ impl Attempt {
 
 pub fn config_text<'a>(config: &'a Value, field: &str) -> Result<&'a str> {
     config[field].as_str().filter(|value| !value.is_empty()).ok_or_else(|| {
-        anyhow!("Falta {field} en la configuración. Próximo paso: ejecutá `mercadolibre-mcp setup` otra vez.")
+        anyhow!("Falta {field} en la configuración. Próximo paso: ejecutá `mercadolibre setup` otra vez.")
     })
 }
 
@@ -364,7 +364,7 @@ pub fn remove_state_file(name: &str) -> Result<bool> {
     match std::fs::remove_file(ensure_state_dir()?.join(name)) {
         Ok(()) => Ok(true),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
-        Err(error) => Err(error).context("No se pudo limpiar el estado de autorización. Próximo paso: ejecutá `mercadolibre-mcp doctor`."),
+        Err(error) => Err(error).context("No se pudo limpiar el estado de autorización. Próximo paso: ejecutá `mercadolibre doctor`."),
     }
 }
 
@@ -391,7 +391,7 @@ impl CallbackServer {
         })?;
         let port = redirect.port_or_known_default().unwrap_or(443);
         let listener = TcpListener::bind(SocketAddr::new(address, port)).await.map_err(|_| {
-            anyhow!("No se pudo abrir el puerto {port} en este equipo (¿está ocupado?). Próximo paso: cerrá lo que lo usa o registrá en la app otra URL de redirección con otro puerto y ejecutá `mercadolibre-mcp setup` con ella.")
+            anyhow!("No se pudo abrir el puerto {port} en este equipo (¿está ocupado?). Próximo paso: cerrá lo que lo usa o registrá en la app otra URL de redirección con otro puerto y ejecutá `mercadolibre setup` con ella.")
         })?;
         // Generate the certificate in memory so no system keychain or temporary private key is involved.
         let host = redirect
@@ -416,7 +416,7 @@ impl CallbackServer {
         match timeout(wait, self.accept(attempt)).await {
             Ok(result) => result,
             Err(_) => bail!(
-                "Pasaron {} segundos sin recibir la autorización. Próximo paso: ejecutá `mercadolibre-mcp authorize` otra vez y completá el permiso en el navegador; si el navegador no puede abrir la URL local, usá `authorize --start` y `--finish`.",
+                "Pasaron {} segundos sin recibir la autorización. Próximo paso: ejecutá `mercadolibre authorize` otra vez y completá el permiso en el navegador; si el navegador no puede abrir la URL local, usá `authorize --start` y `--finish`.",
                 wait.as_secs()
             ),
         }

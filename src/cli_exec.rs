@@ -1,7 +1,4 @@
-use cli_craft::core::{
-    output::{self, OutputFormat, OutputOptions},
-    storage::atomic_write_bytes,
-};
+use crate::output::{self, OutputFormat};
 use std::fs;
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
@@ -16,15 +13,14 @@ use serde_json::{Map, Value, json};
 use crate::server::Server;
 
 const STRIP_PREFIX: &str = "meli_";
-const APP_TAG: &str = "mercadolibre";
 
 #[derive(Args)]
 pub struct ToolsArgs {
     /// Filtra las columnas del catálogo.
     #[arg(long)]
     pub fields: Option<String>,
-    #[arg(long, default_value_t = 100)]
-    pub limit: usize,
+    #[arg(long)]
+    pub limit: Option<usize>,
     #[arg(long)]
     pub cursor: Option<String>,
     #[arg(long, value_enum)]
@@ -57,7 +53,7 @@ pub struct ExecArgs {
     #[arg(long, conflicts_with = "confirm")]
     pub dry_run: bool,
     /// Confirma una escritura autorizada.
-    #[arg(long)]
+    #[arg(long, visible_alias = "yes")]
     pub confirm: bool,
     /// Lee un objeto JSON por tubería.
     #[arg(long, conflicts_with_all=["params","params_file"])]
@@ -66,8 +62,21 @@ pub struct ExecArgs {
     pub json: bool,
     #[arg(long, value_enum)]
     pub format: Option<OutputFormat>,
-    /// Nombre exacto de la herramienta (ej. meli_my_items) o alias corto (ej. my-items).
-    pub tool: String,
+    /// Muestra el esquema y las opciones del comando sin ejecutarlo.
+    #[arg(long)]
+    pub describe: bool,
+    /// Máximo de bytes de salida. Si se supera devuelve un aviso.
+    #[arg(long)]
+    pub max_bytes: Option<usize>,
+    /// Cantidad de elementos a mostrar cuando el resultado es una lista.
+    #[arg(long)]
+    pub page_size: Option<usize>,
+    /// Desplazamiento local en una lista de resultados.
+    #[arg(long, default_value_t = 0)]
+    pub offset: usize,
+    /// Compatibilidad con agentes sin terminal interactiva.
+    #[arg(long, hide = true)]
+    pub no_input: bool,
     /// Objeto JSON con argumentos de la herramienta.
     #[arg(long)]
     pub params: Option<String>,
@@ -105,7 +114,7 @@ pub fn slugify(tool_name: &str) -> String {
         .to_ascii_lowercase()
 }
 
-fn resolve_tool<'a>(tools: &'a [Tool], reference: &str) -> Result<&'a Tool> {
+pub(crate) fn resolve_tool<'a>(tools: &'a [Tool], reference: &str) -> Result<&'a Tool> {
     if let Some(exact) = tools.iter().find(|t| t.name.as_ref() == reference) {
         return Ok(exact);
     }
@@ -114,11 +123,12 @@ fn resolve_tool<'a>(tools: &'a [Tool], reference: &str) -> Result<&'a Tool> {
         .replace(['_', '.'], "-")
         .trim_matches('-')
         .to_ascii_lowercase();
+    let norm = norm.strip_prefix("meli-").unwrap_or(&norm);
     if let Some(by_slug) = tools.iter().find(|t| slugify(t.name.as_ref()) == norm) {
         return Ok(by_slug);
     }
     bail!(
-        "Herramienta desconocida '{reference}'. Usá `mercadolibre-mcp tools --search <texto>` para ver las disponibles."
+        "Herramienta desconocida '{reference}'. Usá `mercadolibre tools --search <texto>` para ver las disponibles."
     )
 }
 
@@ -126,33 +136,19 @@ fn dump_json(value: &Value, pretty: bool) -> Result<String> {
     if pretty {
         Ok(serde_json::to_string_pretty(value)?)
     } else {
-        output::to_compact_json(value).map_err(|e| anyhow!(e.message.clone()))
+        Ok(serde_json::to_string(value)?)
     }
 }
 
 fn save_temp(kind: &str, suffix: &str, bytes: &[u8]) -> Result<PathBuf> {
     let dir = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("cli-craft")
-        .join(APP_TAG)
+        .join(crate::state::CLI)
         .join(kind);
     fs::create_dir_all(&dir)?;
     let mut f = tempfile::Builder::new().suffix(suffix).tempfile_in(dir)?;
     f.write_all(bytes)?;
     Ok(f.keep()?.1)
-}
-
-fn options(format: Option<OutputFormat>, json: bool) -> OutputOptions {
-    OutputOptions {
-        format: output::resolve_format(json || format.is_none(), format),
-        fields: None,
-        limit: 100,
-        cursor: None,
-        max_bytes: None,
-        full: true,
-        quiet: false,
-        verbose: false,
-    }
 }
 
 fn get_dotted<'a>(item: &'a Map<String, Value>, path: &str) -> Option<&'a Value> {
@@ -313,13 +309,15 @@ fn parse_arguments(args: &ExecArgs, tool: &Tool) -> Result<JsonObject> {
             .input_schema
             .get("properties")
             .and_then(|p| p.get(k))
-            .is_some_and(|p| p["type"] == "string")
+            .is_some_and(|p| crate::commands::field_type(p) == "string")
         {
             json!(v)
         } else {
             serde_json::from_str::<Value>(v).unwrap_or_else(|_| Value::String(v.to_owned()))
         };
-        map.insert(k.to_owned(), value);
+        if map.insert(k.to_owned(), value).is_some() {
+            bail!("Campo repetido: {k}");
+        }
     }
     if let Some(props) = tool
         .input_schema
@@ -358,24 +356,7 @@ impl ToolsArgs {
                 "description": short,
             }));
         }
-        let mut opts = options(self.format, self.json);
-        opts.limit = self.limit;
-        opts.cursor = self.cursor;
-        opts.fields = output::parse_fields(self.fields.as_deref());
-        let rendered = output::render_paginated_list(
-            &rows,
-            &["command", "tool", "description"],
-            "tools",
-            &opts,
-        )
-        .map_err(|e| anyhow!(e.message.clone()))?;
-        if opts.format == OutputFormat::Json {
-            let page: Value = serde_json::from_str(&rendered)?;
-            let result = json!({"name":APP_TAG,"count":page["total"],"tools":page["items"],"next_cursor":page["next_cursor"],"has_more":page["has_more"]});
-            println!("{}", dump_json(&result, self.pretty)?);
-        } else {
-            println!("{rendered}");
-        }
+        println!("{}", output::catalog(self, &rows)?);
         Ok(ExitCode::SUCCESS)
     }
 }
@@ -391,9 +372,12 @@ impl DescribeArgs {
 }
 
 impl ExecArgs {
-    pub async fn run(self) -> Result<ExitCode> {
+    pub async fn run(self, reference: &str) -> Result<ExitCode> {
         let server = Server::new(true)?;
-        let tool = resolve_tool(server.tools(), &self.tool)?;
+        let tool = resolve_tool(server.tools(), reference)?;
+        if self.describe {
+            return crate::commands::schema(tool);
+        }
         let tool_name = tool.name.to_string();
         let raw = parse_arguments(&self, tool)?;
         let args = server.arguments(&tool_name, Some(raw))?;
@@ -410,7 +394,7 @@ impl ExecArgs {
         if self.dry_run {
             println!(
                 "{}",
-                json!({"ok":true,"dry_run":true,"tool":tool_name,"requires_confirmation":write,"fields":args.as_object().map(|m|m.keys().collect::<Vec<_>>())})
+                json!({"ok":true,"dry_run":true,"backend":"native","command":slugify(&tool_name),"tool":tool_name,"requires_confirmation":write,"fields":args.as_object().map(|m|m.keys().collect::<Vec<_>>())})
             );
             return Ok(ExitCode::SUCCESS);
         }
@@ -439,34 +423,38 @@ impl ExecArgs {
             println!("{}", dump_json(&data, self.pretty)?);
             return Ok(ExitCode::FAILURE);
         }
+        if let Some(list) = data.as_array_mut() {
+            let count = self.page_size.unwrap_or(list.len());
+            *list = std::mem::take(list)
+                .into_iter()
+                .skip(self.offset)
+                .take(count)
+                .collect();
+        }
         if let Some(ref fields_csv) = self.fields {
             data = project_fields(&data, fields_csv);
         }
 
-        let opts = options(self.format, self.json);
-        let rendered = if self.pretty && opts.format == OutputFormat::Json {
-            dump_json(&data, true)?
-        } else {
-            output::render_value(&data, None, "describe", &opts)
-                .map_err(|e| anyhow!(e.message.clone()))?
-        };
+        let rendered = output::value(&data, self.format, self.json, self.pretty)?;
         if let Some(ref out_path) = self.out {
             if let Some(parent) = out_path.parent()
                 && !parent.as_os_str().is_empty()
             {
                 fs::create_dir_all(parent)?;
             }
-            atomic_write_bytes(
-                &std::path::absolute(out_path)?,
-                format!("{rendered}\n").as_bytes(),
-                true,
-            )
-            .map_err(|e| anyhow!(e.message.clone()))?;
+            output::save(out_path, &rendered)?;
             let summary = summarize_saved(out_path, &rendered, &data);
             println!("{}", dump_json(&summary, self.pretty)?);
             return Ok(ExitCode::SUCCESS);
         }
 
+        if self.max_bytes.is_some_and(|n| rendered.len() > n) {
+            println!(
+                "{}",
+                json!({"truncated":true,"bytes":rendered.len(),"hint":"Usá --fields o aumentá --max-bytes"})
+            );
+            return Ok(ExitCode::SUCCESS);
+        }
         let char_len = rendered.chars().count();
         if self.max_chars > 0 && char_len > self.max_chars {
             let spill = save_temp("outputs", ".txt", rendered.as_bytes())?;

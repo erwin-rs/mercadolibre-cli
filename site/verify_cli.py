@@ -26,15 +26,24 @@ with tempfile.TemporaryDirectory() as state:
     commands = json.loads((docs/'commands.json').read_text())
     examples = json.loads((docs/'requests.json').read_text())
     rows = run('tools','--json')['tools']
+    assert {r['command'] for r in run('schema')} == {c['command'] for c in commands}
     assert {c['command'] for c in rows} == {c['command'] for c in commands}
     for c in commands:
         schema = c['inputSchema']
         assert run('describe', c['command'])['inputSchema'] == schema
+        direct = run('schema', c['command'])
+        assert direct['flags'] == c['flags'] and direct['input_schema'] == schema
         args = {k:sample(schema['properties'][k]) for k in schema.get('required',[])}
         if c['command'] == 'api-request':
             args = {'method':'GET','path':'/users/me'}
         result = run('call', c['command'], '--stdin', '--dry-run', body=args)
         assert result['tool'] == c['tool'] and result['dry_run']
+        flags = ['--'+flag+'='+(args[k] if isinstance(args[k], str) else json.dumps(args[k]))
+                 for flag,k in c['flags'].items() if k in args]
+        for command in (c['command'], c['tool'].replace('_','-')):
+            checked = run(command, *flags, '--dry-run')
+            assert sorted(checked['fields']) == sorted(result['fields'])
+            assert checked == {**result, 'fields':checked['fields']}
         write = not c['annotations']['readOnlyHint'] and c['command'] != 'api-request'
         assert result['requires_confirmation'] == write
     for item in examples:

@@ -196,7 +196,16 @@ fn known_command(command: &str) -> bool {
     let executable = command.rsplit(['/', '\\']).next().unwrap_or(command);
     matches!(
         executable,
-        "mercadolibre-mcp" | "mercadolibre-mcp.exe" | "mercadolibre_mcp" | "mercadolibre_mcp.exe"
+        "mercadolibre"
+            | "mercadolibre.exe"
+            | "cli-craft-mercadolibre"
+            | "cli-craft-mercadolibre.exe"
+            | "mercadolibre-tools"
+            | "mercadolibre-tools.exe"
+            | "mercadolibre-mcp"
+            | "mercadolibre-mcp.exe"
+            | "mercadolibre_mcp"
+            | "mercadolibre_mcp.exe"
     )
 }
 
@@ -857,7 +866,7 @@ impl InstallArgs {
             .map(|(outcome, _)| outcome)
             .partition(|outcome| outcome.status.success());
         if clients.is_empty() {
-            next_steps.push(format!("No se detectó Claude Code, Codex ni Antigravity. Abrí tu cliente una vez y ejecutá `mercadolibre-mcp install --client <nombre>` (nombres: {}).", client_choices()));
+            next_steps.push(format!("No se detectó Claude Code, Codex ni Antigravity. Abrí tu cliente una vez y ejecutá `mercadolibre install --client <nombre>` (nombres: {}).", client_choices()));
         }
         next_steps.extend(problems.iter().filter_map(|problem| problem.detail.clone()));
         if !installed.is_empty() && !self.dry_run && !launch_failed {

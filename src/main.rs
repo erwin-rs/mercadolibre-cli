@@ -3,12 +3,14 @@ mod business;
 mod catalog_audit;
 mod cli_exec;
 mod client;
+mod commands;
 mod doctor;
 mod guidance;
 mod http;
 mod images;
 mod installer;
 mod onboarding;
+mod output;
 mod routes;
 mod server;
 mod state;
@@ -24,7 +26,8 @@ use serde_json::{Value, json};
 #[derive(Parser)]
 #[command(
     version,
-    about = "Mercado Libre CLI · Cli-craft | tools, describe NOMBRE, call NOMBRE --dry-run | MCP opcional"
+    name = "mercadolibre",
+    about = "Mercado Libre · Comandos directos para vendedores. Usá schema NOMBRE o NOMBRE --help para consultar los parámetros."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -44,8 +47,6 @@ enum Command {
     Serve(ServeArgs),
     /// Consulta la cuenta conectada.
     Check,
-    /// Recorre el catálogo y devuelve un resumen de las publicaciones que coinciden.
-    CatalogAudit(CatalogAuditArgs),
     /// Diagnostica la instalación y muestra el próximo paso.
     Doctor(doctor::DoctorArgs),
     /// Registra el servidor en tus clientes MCP.
@@ -55,22 +56,23 @@ enum Command {
     /// Muestra o rota el token del transporte HTTP.
     HttpToken(http::TokenArgs),
     /// Lista las herramientas disponibles (modo CLI nativo directo).
-    #[command(visible_alias = "schema")]
     Tools(cli_exec::ToolsArgs),
+    /// Lista comandos o muestra los parámetros y tipos de uno.
+    Schema(commands::SchemaArgs),
+    /// Muestra la versión en JSON.
+    Version {
+        #[arg(long)]
+        json: bool,
+    },
     /// Muestra el esquema JSON de una herramienta.
     Describe(cli_exec::DescribeArgs),
     /// Ejecuta cualquier herramienta directamente en Rust (sin servidor MCP ni daemon).
     #[command(visible_alias = "call")]
-    Exec(cli_exec::ExecArgs),
-}
-
-#[derive(Args)]
-struct CatalogAuditArgs {
-    #[command(flatten)]
-    options: catalog_audit::AuditOptions,
-    /// Devuelve JSON compacto para agentes y scripts.
-    #[arg(long)]
-    json: bool,
+    Exec {
+        tool: String,
+        #[command(flatten)]
+        options: cli_exec::ExecArgs,
+    },
 }
 
 #[derive(Clone, ValueEnum)]
@@ -96,13 +98,13 @@ impl Command {
         match self {
             Self::Setup(args) => args.json,
             Self::Authorize(args) => args.json,
-            Self::CatalogAudit(args) => args.json,
+            Self::Schema(_) | Self::Version { .. } => true,
             Self::Doctor(args) => args.json,
             Self::Install(args) => args.json,
             Self::Devcenter(args) => args.json,
             Self::HttpToken(args) => args.json,
             Self::Tools(args) => args.json,
-            Self::Describe(_) | Self::Exec(_) => true,
+            Self::Describe(_) | Self::Exec { .. } => true,
             Self::Onboard | Self::Check | Self::Serve(_) => false,
         }
     }
@@ -125,24 +127,18 @@ impl Command {
                     .unwrap_or_else(|| "(desconocido)".into());
                 println!("Conectado: usuario {nickname}, ID {id}.");
             }
-            Self::CatalogAudit(args) => {
-                let result = catalog_audit::audit(&client::Api::new(), args.options, true).await?;
-                if args.json {
-                    println!("{result}");
-                } else {
-                    println!("{}", serde_json::to_string_pretty(&result)?);
-                }
-                if result["complete"] != true {
-                    return Ok(ExitCode::FAILURE);
-                }
-            }
+            Self::Schema(args) => return args.run(),
+            Self::Version { .. } => println!(
+                "{}",
+                json!({"name":"mercadolibre","version":env!("CARGO_PKG_VERSION"),"schema_version":"1"})
+            ),
             Self::Doctor(args) => return args.run().await,
             Self::Install(args) => return args.run().await,
             Self::Devcenter(args) => args.run().await?,
             Self::HttpToken(args) => args.run()?,
             Self::Tools(args) => return args.run(),
             Self::Describe(args) => return args.run(),
-            Self::Exec(args) => return args.run().await,
+            Self::Exec { tool, options } => return options.run(&tool).await,
         }
         Ok(ExitCode::SUCCESS)
     }
@@ -155,23 +151,9 @@ async fn main() -> ExitCode {
         argv.push("--help".into());
     }
     if argv.len() == 3 && argv[1] == "--version" && argv[2] == "--json" {
-        println!(
-            "{}",
-            json!({"name":"cli-craft-mercadolibre","version":env!("CARGO_PKG_VERSION"),"runtime":"cli-craft 0.1.0"})
-        );
-        return ExitCode::SUCCESS;
+        argv[1] = "version".into();
     }
-    let first = argv[1].to_string_lossy();
-    if !first.starts_with('-')
-        && (first != "catalog-audit" || argv.iter().any(|s| s == "--dry-run" || s == "--params"))
-        && let Ok(s) = server::Server::new(true)
-        && s.tools()
-            .iter()
-            .any(|t| t.name.as_ref() == first || cli_exec::slugify(t.name.as_ref()) == first)
-    {
-        argv.insert(1, "call".into());
-    }
-    let command = Cli::parse_from(argv).command;
+    let command = commands::parse(argv);
     let as_json = command.json();
     match command.run().await {
         Ok(code) => code,

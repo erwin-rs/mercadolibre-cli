@@ -6,7 +6,7 @@ use std::{
 
 use serde_json::{Value, json};
 
-const BINARY: &str = env!("CARGO_BIN_EXE_mercadolibre-mcp");
+const BINARY: &str = env!("CARGO_BIN_EXE_mercadolibre");
 
 fn read_report(output: &Output) -> Value {
     serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {

@@ -4,7 +4,7 @@ use std::time::Duration;
 use reqwest::{Client, StatusCode};
 use serde_json::{Value, json};
 
-const BINARY: &str = env!("CARGO_BIN_EXE_mercadolibre-mcp");
+const BINARY: &str = env!("CARGO_BIN_EXE_mercadolibre");
 const TOKEN: &str = "synthetic-initial-token-abcdefghijklmnopqrstuvwxyz";
 const VERSION: &str = "2025-03-26";
 
@@ -294,6 +294,89 @@ fn craft_cli_validates_without_credentials_or_writes() -> anyhow::Result<()> {
     )?;
     run(&["shipment-history", "--dry-run"], false)?;
     run(&["claim", "--arg", "claim_id=../bad", "--dry-run"], false)?;
+    assert_eq!(std::fs::read_dir(state.path())?.count(), 0);
+    Ok(())
+}
+
+#[test]
+fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result<()> {
+    let state = tempfile::tempdir()?;
+    let run = |args: &[&str], ok: bool| -> anyhow::Result<Value> {
+        let out = Command::new(BINARY)
+            .env("MELI_MCP_STATE_DIR", state.path())
+            .args(args)
+            .output()?;
+        assert_eq!(out.status.success(), ok, "{args:?} {out:?}");
+        Ok(serde_json::from_slice(&out.stdout)?)
+    };
+    let version = run(&["--version", "--json"], true)?;
+    assert_eq!(version["name"], "mercadolibre");
+    let schema = run(&["schema", "shipment-history"], true)?;
+    assert_eq!(schema["flags"]["shipment-id"], "shipment_id");
+    assert_eq!(schema, run(&["meli-shipment-history", "--describe"], true)?);
+    let direct = run(
+        &["shipment-history", "--shipment-id", "00123", "--dry-run"],
+        true,
+    )?;
+    assert_eq!(
+        direct,
+        run(
+            &[
+                "call",
+                "meli_shipment_history",
+                "--arg",
+                "shipment_id=00123",
+                "--dry-run"
+            ],
+            true
+        )?
+    );
+    let audit = run(
+        &[
+            "catalog-audit",
+            "--stock-below",
+            "3",
+            "--export-csv",
+            "--dry-run",
+        ],
+        true,
+    )?;
+    assert_eq!(audit["dry_run"], true);
+    let write = run(
+        &[
+            "update-item",
+            "--item-id",
+            "MLA1",
+            "--changes",
+            r#"{"price":120}"#,
+        ],
+        false,
+    )?;
+    assert!(write["error"].as_str().unwrap().contains("--confirm"));
+    let api = run(
+        &[
+            "api-request",
+            "--method",
+            "POST",
+            "--path",
+            "/items",
+            "--dry-run",
+        ],
+        true,
+    )?;
+    assert_eq!(api["requires_confirmation"], true);
+    let find = run(
+        &["find-tool", "--query", "stock", "--fields", "query"],
+        true,
+    )?;
+    assert_eq!(find, json!({"query":"stock"}));
+    assert_eq!(
+        run(
+            &["find-tool", "--query", "stock", "--max-bytes", "10"],
+            true
+        )?["truncated"],
+        true
+    );
     assert_eq!(std::fs::read_dir(state.path())?.count(), 0);
     Ok(())
 }

@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use fs2::FileExt;
 use serde_json::Value;
 
-pub const CLI: &str = "mercadolibre-mcp";
+pub const CLI: &str = "mercadolibre";
 
 pub fn now() -> f64 {
     SystemTime::now()
@@ -32,7 +32,7 @@ pub fn state_dir() -> PathBuf {
     } else {
         home.join(".local/share")
     };
-    base.join(CLI)
+    base.join("mercadolibre-mcp")
 }
 
 pub fn ensure_state_dir() -> Result<PathBuf> {
@@ -143,7 +143,7 @@ pub fn operation_lock(name: &str) -> Result<File> {
             Err(error) if error.raw_os_error() == fs2::lock_contended_error().raw_os_error() => {
                 if Instant::now() >= deadline {
                     bail!(
-                        "No se pudo adquirir el bloqueo en 30 segundos. Próximo paso: cerrá otros procesos de mercadolibre-mcp y reintentá."
+                        "No se pudo adquirir el bloqueo en 30 segundos. Próximo paso: cerrá otros procesos de mercadolibre y reintentá."
                     );
                 }
                 std::thread::sleep(Duration::from_millis(50));

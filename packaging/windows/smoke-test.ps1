@@ -13,7 +13,7 @@ $env:AGY_CONFIG_DIR = Join-Path $root 'Agy'
 $env:MELI_MCP_STATE_DIR = Join-Path $root 'Estado'
 $package = Join-Path $root 'Archivo extraido'
 Expand-Archive -LiteralPath $Zip -DestinationPath $package
-$exe = Join-Path $package 'cli-craft-mercadolibre.exe'
+$exe = Join-Path $package 'mercadolibre.exe'
 $catalog = & $exe tools --json | Out-String | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or $catalog.count -ne 75) { throw 'Discovery failed' }
 $check = '{"shipment_id":"123"}' | & $exe call shipment-history --stdin --dry-run | Out-String | ConvertFrom-Json

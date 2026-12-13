@@ -348,7 +348,7 @@ pub(crate) async fn upload(api: &Api, source: &Value, local_files: bool) -> Resu
     let picture_id = payload.get("id").filter(|id| {
         id.as_str().is_some_and(|id| !id.is_empty()) || id.as_i64().is_some_and(|id| id != 0)
     }).context(
-        "Mercado Libre no devolvió el id de la imagen. Próximo paso: reintentá; si persiste, ejecutá `mercadolibre-mcp doctor`.",
+        "Mercado Libre no devolvió el id de la imagen. Próximo paso: reintentá; si persiste, ejecutá `mercadolibre doctor`.",
     )?;
     let secure_url = payload["variations"]
         .as_array()

@@ -1,12 +1,12 @@
 Mercado Libre CLI | Windows x64
 Extraé el ZIP completo en una carpeta estable. Abrí PowerShell en esa carpeta.
 
-  .\cli-craft-mercadolibre.exe tools -s shipment
-  .\cli-craft-mercadolibre.exe describe shipment-history
-  .\cli-craft-mercadolibre.exe shipment-history --arg shipment_id=123 --dry-run
+  .\mercadolibre.exe tools -s shipment
+  .\mercadolibre.exe schema shipment-history
+  .\mercadolibre.exe shipment-history --shipment-id 123 --dry-run
 
 Tu agente puede ejecutar el archivo directamente. Para consultar tu cuenta
 seguí https://fedeclavero.github.io/mercadolibre-mcp/windows/
 Si ya tenías el MCP, comprobá doctor --offline --json antes de autorizar otra vez.
 Instalar.cmd es opcional. Usalo solo para registrar un cliente MCP.
-Incluye Cli-craft 0.1.0 (Apache 2.0). Proyecto independiente de Mercado Libre.
+La CLI funciona sin servidores ni programas adicionales. Proyecto independiente de Mercado Libre.

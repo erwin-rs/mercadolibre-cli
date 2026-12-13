@@ -17,7 +17,7 @@ El ZIP trae el servidor autónomo. Iniciá sesión por separado en el cliente de
 
 ## Linux y macOS
 
-Descargá el archivo correspondiente, extraé el binario, guardalo en una ubicación estable como `~/.local/bin` y ejecutá `mercadolibre-mcp onboard`. Si la carpeta está fuera del `PATH`, usá la ruta completa. [Descargas](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest)
+Descargá el archivo correspondiente, extraé el binario, guardalo en una ubicación estable como `~/.local/bin` y ejecutá `mercadolibre onboard`. Si la carpeta está fuera del `PATH`, usá la ruta completa. [Descargas](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest)
 
 | Equipo | Archivo |
 | --- | --- |
@@ -27,11 +27,11 @@ Descargá el archivo correspondiente, extraé el binario, guardalo en una ubicac
 
 ## Actualización (sin rotar credenciales)
 
-Cerrá tu cliente de IA y repetí el paso de instalación (`Instalar.cmd` en Windows, o reemplazá el binario y ejecutá `mercadolibre-mcp install --client all` en Linux/macOS). **No necesitás rotar claves ni volver a autorizar:** se conservan intactos tus archivos `config.json`, `token.json` y `business.sqlite3`, y se migran automáticamente configuraciones viejas de `uvx`/Python. Si usabas una configuración por proyecto, registrá el binario con `install --scope project --client <claude-code|codex|antigravity>` en ese proyecto. Solo si tu autorización anterior tenía permisos parciales (sin escritura), activá los permisos faltantes en el DevCenter de tu misma app y volvé a autorizar.
+Cerrá tu cliente de IA y repetí el paso de instalación (`Instalar.cmd` en Windows, o reemplazá el binario y ejecutá `mercadolibre install --client all` en Linux/macOS). **No necesitás rotar claves ni volver a autorizar:** se conservan intactos tus archivos `config.json`, `token.json` y `business.sqlite3`, y se migran automáticamente configuraciones viejas de `uvx`/Python. Si usabas una configuración por proyecto, registrá el binario con `install --scope project --client <claude-code|codex|antigravity>` en ese proyecto. Solo si tu autorización anterior tenía permisos parciales (sin escritura), activá los permisos faltantes en el DevCenter de tu misma app y volvé a autorizar.
 
 ## Instalación manual
 
-En estos pasos, reemplazá `ML` por `mercadolibre-mcp` o por la ruta del binario.
+En estos pasos, reemplazá `ML` por `mercadolibre` o por la ruta del binario.
 
 ### 1. Crear la aplicación de Mercado Libre
 

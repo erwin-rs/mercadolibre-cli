@@ -13,8 +13,8 @@ use crate::{
     state::{CLI, load_private, lock, write_private},
 };
 
-const MANUAL_START: &str = "Abrí authorize_url (si no se abrió), pedile al usuario que inicie sesión con la cuenta principal y autorice, y que te pase la URL completa de la barra de direcciones; luego ejecutá `mercadolibre-mcp authorize --finish --callback-url '<URL>'`.";
-const FINISH_HINT: &str = "Falta la URL de retorno. Próximo paso: ejecutá `mercadolibre-mcp authorize --finish --callback-url '<URL completa>'`.";
+const MANUAL_START: &str = "Abrí authorize_url (si no se abrió), pedile al usuario que inicie sesión con la cuenta principal y autorice, y que te pase la URL completa de la barra de direcciones; luego ejecutá `mercadolibre authorize --finish --callback-url '<URL>'`.";
+const FINISH_HINT: &str = "Falta la URL de retorno. Próximo paso: ejecutá `mercadolibre authorize --finish --callback-url '<URL completa>'`.";
 
 #[derive(Args)]
 pub struct SetupArgs {
@@ -249,7 +249,7 @@ impl AuthorizeArgs {
                     &url,
                     "",
                     "Luego copiá la URL completa de la barra de direcciones (aunque la página no cargue) y ejecutá:",
-                    "  mercadolibre-mcp authorize --finish --callback-url '<URL>'",
+                    "  mercadolibre authorize --finish --callback-url '<URL>'",
                 ],
             );
         }
@@ -351,10 +351,10 @@ impl DevcenterArgs {
         let alternatives = [
             "Probá con https://127.0.0.1:8765/callback",
             "Probá con https://www.mercadolibre.com.ar/",
-            "O usá una URL HTTPS de un dominio tuyo. Después pasá esa misma URI exacta a `mercadolibre-mcp setup --redirect-uri`.",
+            "O usá una URL HTTPS de un dominio tuyo. Después pasá esa misma URI exacta a `mercadolibre setup --redirect-uri`.",
         ];
         let copy = ["APP ID (Client ID)", "Client Secret (Secret Key)"];
-        let note = "La documentación oficial exige HTTPS en la URI de redirección pero no dice si acepta localhost; si el formulario la acepta, `mercadolibre-mcp authorize` captura el permiso solo (el navegador mostrará una advertencia de certificado: es normal en localhost, tocá Avanzado y Continuar).";
+        let note = "La documentación oficial exige HTTPS en la URI de redirección pero no dice si acepta localhost; si el formulario la acepta, `mercadolibre authorize` captura el permiso solo (el navegador mostrará una advertencia de certificado: es normal en localhost, tocá Avanzado y Continuar).";
         if self.open {
             let _ = open::that_detached(&url);
         }

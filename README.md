@@ -4,9 +4,9 @@
 
 ¿Vendés en Mercado Libre? Copiá este pedido y pegalo en tu agente de IA. Necesita poder descargar archivos y ejecutar comandos en tu computadora.
 
-> Conectá mi cuenta de Mercado Libre siguiendo https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md. Usá la CLI de Cli-craft. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.
+> Conectá mi cuenta de Mercado Libre siguiendo https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md. Usá el comando mercadolibre. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.
 
-El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la primera vez, te guía para crear una aplicación y autorizarla en Mercado Libre. En Windows 11 la CLI viene compilada con Cli-craft. No necesitás instalar Rust, Node.js, Git, Python ni un servidor MCP.
+El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la primera vez, te guía para crear una aplicación y autorizarla en Mercado Libre. La CLI funciona con un único ejecutable en Windows 11, macOS y Linux. No necesitás instalar Rust, Node.js, Git, Python ni un servidor MCP.
 
 [Cómo empezar](https://fedeclavero.github.io/mercadolibre-mcp/windows/) · [Seis ejemplos para copiar](https://fedeclavero.github.io/mercadolibre-mcp/ejemplos/) · [Permisos y privacidad](https://fedeclavero.github.io/mercadolibre-mcp/permisos/) · [English](docs/README-en.md)
 
@@ -22,22 +22,26 @@ El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la 
 
 ## Para agentes que ejecutan comandos locales
 
-Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.4.0 incluye **75 operaciones**, con 26 consultas nuevas sobre la API de vendedores. Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI enlaza [Cli-craft](https://github.com/fedeclavero/Cli-craft) en el mismo binario. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
+Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.5.0 incluye **75 comandos directos** con parámetros tipados. Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI se compila y se ejecuta sin Cli-craft. Cada comando llama directamente al código Rust de la integración. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
 
 ```text
-cli-craft-mercadolibre tools -s shipment --fields command,description
-cli-craft-mercadolibre describe shipment-history
-cli-craft-mercadolibre call shipment-history --arg shipment_id=123 --dry-run
-cli-craft-mercadolibre find-tool --arg query=stock
+mercadolibre tools -s shipment --fields command,description
+mercadolibre schema shipment-history
+mercadolibre shipment-history --shipment-id 123 --dry-run
+mercadolibre find-tool --query stock
 ```
 
 [Descargas y SHA-256](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) · [Buscador de comandos](https://fedeclavero.github.io/mercadolibre-mcp/comandos/) · [Contrato JSON](docs/commands.json) · [Rutas y fuentes](https://fedeclavero.github.io/mercadolibre-mcp/api/) · [Automatizaciones](docs/AUTOMATIZACIONES.md)
 
-En Windows 11 x64 el agente puede descargar [un único ejecutable](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/cli-craft-mercadolibre.exe) y verificarlo con [SHA256SUMS.txt](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/SHA256SUMS.txt). En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
+En Windows 11 x64 el agente puede descargar [un único ejecutable](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/mercadolibre.exe) y verificarlo con [SHA256SUMS.txt](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/SHA256SUMS.txt). En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
+
+## Si ya usabas MCP o la CLI 0.4
+
+Pedile al agente que [actualice el ejecutable](docs/AGENT_INSTALL.md) y conserve tu carpeta de estado. La CLI aprovecha la autorización existente. Podés seguir usando `mercadolibre-mcp`, `cli-craft-mercadolibre` o `mercadolibre-tools` como nombres del ejecutable. Siguen disponibles `tools`, `describe`, `call`, los comandos `meli_*` y sus alias `meli-*`.
 
 ## Antes de modificar la cuenta
 
-La autorización contempla lectura y escritura. La CLI exige `--confirm` para las operaciones de escritura de `call` y sus alias. El agente debe mostrarte el cambio y obtener tu aprobación. La opción es un control del agente y no verifica quién dio permiso. El transporte MCP conserva su comportamiento anterior.
+La autorización contempla lectura y escritura. La CLI exige `--confirm` (alias `--yes`) para las escrituras mediante comandos directos y `call`. El agente debe mostrarte el cambio y obtener tu aprobación. La opción es un control del agente y no verifica quién dio permiso. El transporte MCP conserva su comportamiento anterior.
 
 Los archivos locales de configuración, tokens y reglas se guardan sin cifrar en la carpeta del usuario. No pegues claves en el chat. Los resultados pueden llegar al proveedor de tu agente. Consultá [seguridad](SECURITY.md) y [límites de la integración](docs/MANTENIMIENTO.md).
 
@@ -50,9 +54,9 @@ cargo test --locked --all-targets
 cargo build --locked --release
 python3 site/build.py
 python3 site/check.py
-python3 site/verify_cli.py target/release/mercadolibre-mcp
+python3 site/verify_cli.py target/release/mercadolibre
 ```
 
 Las pruebas usan datos simulados. El sitio estático se genera desde el mismo contrato de operaciones. El flujo de [integración continua](https://github.com/fedeclavero/mercadolibre-mcp/actions/workflows/ci.yml) prueba los binarios y el ZIP de Windows. Ver [contribuciones](CONTRIBUTING.md) y [cambios](CHANGELOG.md).
 
-Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). Cli-craft se distribuye bajo [Apache 2.0](LICENSE-Cli-craft).
+Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). El mapa de opciones se generó con [Cli-craft 0.2](https://github.com/fedeclavero/Cli-craft). Las funciones de formato adaptadas de ese proyecto conservan su [licencia Apache 2.0](LICENSE-Cli-craft).

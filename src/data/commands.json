@@ -1,0 +1,503 @@
+{
+  "guia-indice": {
+    "tool": "meli_guia_indice",
+    "flags": {}
+  },
+  "guia-seccion": {
+    "tool": "meli_guia_seccion",
+    "flags": {
+      "seccion": "seccion"
+    }
+  },
+  "guia-imagen": {
+    "tool": "meli_guia_imagen",
+    "flags": {
+      "numero": "numero"
+    }
+  },
+  "account": {
+    "tool": "meli_account",
+    "flags": {}
+  },
+  "list-items": {
+    "tool": "meli_list_items",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "status": "status",
+      "scroll-id": "scroll_id",
+      "scan": "scan"
+    }
+  },
+  "get-item": {
+    "tool": "meli_get_item",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "get-items": {
+    "tool": "meli_get_items",
+    "flags": {
+      "item-ids": "item_ids"
+    }
+  },
+  "create-item": {
+    "tool": "meli_create_item",
+    "flags": {
+      "data": "data",
+      "catalog-confirmed": "catalog_confirmed"
+    }
+  },
+  "update-item": {
+    "tool": "meli_update_item",
+    "flags": {
+      "item-id": "item_id",
+      "changes": "changes",
+      "catalog-confirmed": "catalog_confirmed"
+    }
+  },
+  "get-description": {
+    "tool": "meli_get_description",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "update-description": {
+    "tool": "meli_update_description",
+    "flags": {
+      "item-id": "item_id",
+      "plain-text": "plain_text"
+    }
+  },
+  "category": {
+    "tool": "meli_category",
+    "flags": {
+      "category-id": "category_id",
+      "attributes": "attributes"
+    }
+  },
+  "search-catalog": {
+    "tool": "meli_search_catalog",
+    "flags": {
+      "site-id": "site_id",
+      "q": "q",
+      "limit": "limit",
+      "arg-offset": "offset"
+    }
+  },
+  "catalog-product": {
+    "tool": "meli_catalog_product",
+    "flags": {
+      "product-id": "product_id"
+    }
+  },
+  "catalog-eligibility": {
+    "tool": "meli_catalog_eligibility",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "search-orders": {
+    "tool": "meli_search_orders",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "sort": "sort"
+    }
+  },
+  "get-order": {
+    "tool": "meli_get_order",
+    "flags": {
+      "order-id": "order_id"
+    }
+  },
+  "get-shipment": {
+    "tool": "meli_get_shipment",
+    "flags": {
+      "shipment-id": "shipment_id"
+    }
+  },
+  "api-request": {
+    "tool": "meli_api_request",
+    "flags": {
+      "method": "method",
+      "path": "path",
+      "query": "query",
+      "body": "body",
+      "headers": "headers",
+      "catalog-confirmed": "catalog_confirmed",
+      "explicitly-requested": "explicitly_requested"
+    }
+  },
+  "set-item-pictures": {
+    "tool": "meli_set_item_pictures",
+    "flags": {
+      "item-id": "item_id",
+      "picture-urls": "picture_urls"
+    }
+  },
+  "user-product": {
+    "tool": "meli_user_product",
+    "flags": {
+      "user-product-id": "user_product_id"
+    }
+  },
+  "user-product-stock": {
+    "tool": "meli_user_product_stock",
+    "flags": {
+      "user-product-id": "user_product_id"
+    }
+  },
+  "item-performance": {
+    "tool": "meli_item_performance",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "picture-errors": {
+    "tool": "meli_picture_errors",
+    "flags": {
+      "picture-id": "picture_id"
+    }
+  },
+  "preview-item-changes": {
+    "tool": "meli_preview_item_changes",
+    "flags": {
+      "item-id": "item_id",
+      "changes": "changes"
+    }
+  },
+  "compare-catalog": {
+    "tool": "meli_compare_catalog",
+    "flags": {
+      "item-id": "item_id",
+      "product-id": "product_id"
+    }
+  },
+  "unanswered-questions": {
+    "tool": "meli_unanswered_questions",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset"
+    }
+  },
+  "answer-question": {
+    "tool": "meli_answer_question",
+    "flags": {
+      "question-id": "question_id",
+      "text": "text",
+      "explicitly-requested": "explicitly_requested"
+    }
+  },
+  "question-detail": {
+    "tool": "meli_question_detail",
+    "flags": {
+      "question-id": "question_id"
+    }
+  },
+  "question-attempt": {
+    "tool": "meli_question_attempt",
+    "flags": {
+      "question-id": "question_id"
+    }
+  },
+  "clear-question-attempt": {
+    "tool": "meli_clear_question_attempt",
+    "flags": {
+      "question-id": "question_id",
+      "explicitly-requested": "explicitly_requested"
+    }
+  },
+  "item-promotions": {
+    "tool": "meli_item_promotions",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "promotion-items": {
+    "tool": "meli_promotion_items",
+    "flags": {
+      "promotion-id": "promotion_id",
+      "promotion-type": "promotion_type",
+      "status": "status",
+      "limit": "limit",
+      "search-after": "search_after"
+    }
+  },
+  "seller-promotions": {
+    "tool": "meli_seller_promotions",
+    "flags": {
+      "seller-id": "seller_id",
+      "promotion-type": "promotion_type",
+      "limit": "limit",
+      "search-after": "search_after"
+    }
+  },
+  "save-product-rule": {
+    "tool": "meli_save_product_rule",
+    "flags": {
+      "item-id": "item_id",
+      "minimum-advertised-price": "minimum_advertised_price",
+      "max-discount-pct": "max_discount_pct",
+      "cost": "cost",
+      "notes": "notes"
+    }
+  },
+  "save-business-policy": {
+    "tool": "meli_save_business_policy",
+    "flags": {
+      "topic": "topic",
+      "rule-text": "rule_text"
+    }
+  },
+  "business-memory": {
+    "tool": "meli_business_memory",
+    "flags": {}
+  },
+  "active-rules-status": {
+    "tool": "meli_active_rules_status",
+    "flags": {
+      "limit": "limit",
+      "arg-offset": "offset",
+      "scan": "scan",
+      "scroll-id": "scroll_id"
+    }
+  },
+  "question-context": {
+    "tool": "meli_question_context",
+    "flags": {
+      "question-id": "question_id"
+    }
+  },
+  "analyze-deal-of-day": {
+    "tool": "meli_analyze_deal_of_day",
+    "flags": {
+      "item-id": "item_id",
+      "deal-price": "deal_price"
+    }
+  },
+  "apply-deal-of-day": {
+    "tool": "meli_apply_deal_of_day",
+    "flags": {
+      "item-id": "item_id",
+      "deal-price": "deal_price",
+      "explicitly-requested": "explicitly_requested"
+    }
+  },
+  "start-here": {
+    "tool": "meli_start_here",
+    "flags": {}
+  },
+  "find-tool": {
+    "tool": "meli_find_tool",
+    "flags": {
+      "query": "query",
+      "max-results": "max_results"
+    }
+  },
+  "get-recipe": {
+    "tool": "meli_get_recipe",
+    "flags": {
+      "recipe-id": "recipe_id"
+    }
+  },
+  "status": {
+    "tool": "meli_status",
+    "flags": {}
+  },
+  "catalog-audit": {
+    "tool": "meli_catalog_audit",
+    "flags": {
+      "status": "status",
+      "title-contains": "title_contains",
+      "stock-below": "stock_below",
+      "sample-limit": "sample_limit",
+      "export-csv": "export_csv"
+    }
+  },
+  "my-items": {
+    "tool": "meli_my_items",
+    "flags": {
+      "status": "status",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "sku": "sku",
+      "seller-sku": "seller_sku",
+      "title-contains": "title_contains"
+    }
+  },
+  "combo-plan": {
+    "tool": "meli_combo_plan",
+    "flags": {
+      "item-ids": "item_ids",
+      "quantities": "quantities",
+      "discount-pct": "discount_pct"
+    }
+  },
+  "upload-picture": {
+    "tool": "meli_upload_picture",
+    "flags": {
+      "image": "image"
+    }
+  },
+  "shipment-history": {
+    "tool": "meli_shipment_history",
+    "flags": {
+      "shipment-id": "shipment_id"
+    }
+  },
+  "shipment-delays": {
+    "tool": "meli_shipment_delays",
+    "flags": {
+      "shipment-id": "shipment_id"
+    }
+  },
+  "shipment-items": {
+    "tool": "meli_shipment_items",
+    "flags": {
+      "shipment-id": "shipment_id"
+    }
+  },
+  "shipment-costs": {
+    "tool": "meli_shipment_costs",
+    "flags": {
+      "shipment-id": "shipment_id"
+    }
+  },
+  "pack": {
+    "tool": "meli_pack",
+    "flags": {
+      "pack-id": "pack_id"
+    }
+  },
+  "claim": {
+    "tool": "meli_claim",
+    "flags": {
+      "claim-id": "claim_id"
+    }
+  },
+  "claim-returns": {
+    "tool": "meli_claim_returns",
+    "flags": {
+      "claim-id": "claim_id"
+    }
+  },
+  "billing-details": {
+    "tool": "meli_billing_details",
+    "flags": {
+      "order-ids": "order_ids"
+    }
+  },
+  "full-stock": {
+    "tool": "meli_full_stock",
+    "flags": {
+      "inventory-id": "inventory_id"
+    }
+  },
+  "item-prices": {
+    "tool": "meli_item_prices",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "price-to-win": {
+    "tool": "meli_price_to_win",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "listing-fees": {
+    "tool": "meli_listing_fees",
+    "flags": {
+      "site-id": "site_id",
+      "category-id": "category_id",
+      "price": "price"
+    }
+  },
+  "shipping-options": {
+    "tool": "meli_shipping_options",
+    "flags": {
+      "item-id": "item_id",
+      "zip-code": "zip_code"
+    }
+  },
+  "item-variations": {
+    "tool": "meli_item_variations",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "item-reviews": {
+    "tool": "meli_item_reviews",
+    "flags": {
+      "item-id": "item_id"
+    }
+  },
+  "item-visits": {
+    "tool": "meli_item_visits",
+    "flags": {
+      "item-id": "item_id",
+      "last": "last"
+    }
+  },
+  "technical-specs": {
+    "tool": "meli_technical_specs",
+    "flags": {
+      "category-id": "category_id"
+    }
+  },
+  "predict-category": {
+    "tool": "meli_predict_category",
+    "flags": {
+      "site-id": "site_id",
+      "q": "q"
+    }
+  },
+  "listing-types": {
+    "tool": "meli_listing_types",
+    "flags": {
+      "site-id": "site_id"
+    }
+  },
+  "site-categories": {
+    "tool": "meli_site_categories",
+    "flags": {
+      "site-id": "site_id"
+    }
+  },
+  "sites": {
+    "tool": "meli_sites",
+    "flags": {}
+  },
+  "currencies": {
+    "tool": "meli_currencies",
+    "flags": {}
+  },
+  "seller-profile": {
+    "tool": "meli_seller_profile",
+    "flags": {
+      "user-id": "user_id"
+    }
+  },
+  "official-stores": {
+    "tool": "meli_official_stores",
+    "flags": {
+      "user-id": "user_id"
+    }
+  },
+  "missed-feeds": {
+    "tool": "meli_missed_feeds",
+    "flags": {
+      "app-id": "app_id"
+    }
+  },
+  "advertisers": {
+    "tool": "meli_advertisers",
+    "flags": {
+      "product-id": "product_id"
+    }
+  }
+}

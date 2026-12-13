@@ -1,6 +1,6 @@
 # Mercado Libre CLI for AI agents
 
-A local seller CLI powered by [Cli-craft](https://github.com/fedeclavero/Cli-craft). Ask an agent that can run commands on your computer to check listings, inventory, orders, shipping delays, buyer questions or promotions. The project is independent of Mercado Libre.
+A standalone seller CLI. Run `mercadolibre` directly without a server or a generator. Ask an agent that can run commands on your computer to check listings, inventory, orders, shipping delays, buyer questions or promotions. The project is independent of Mercado Libre.
 
 > Follow https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md to connect Mercado Libre on this computer. Verify the release checksum. Reuse my existing connection if present. Walk me through authorization if needed. Show me active listings with fewer than three units. Make no changes.
 
@@ -12,11 +12,11 @@ Use the local path in place of ML. The [JSON index](commands.json) includes 75 o
 
 ```text
 ML tools -s shipment
-ML describe shipment-history
-ML call shipment-history --arg shipment_id=123 --dry-run
+ML schema shipment-history
+ML shipment-history --shipment-id 123 --dry-run
 ML doctor --offline --json
 ```
 
-A dry run validates the input locally. Real calls require the seller's OAuth authorization. CLI writes through `call` and its aliases require `--confirm`. Show the seller a preview and wait for approval. Never put secrets in chat. Local tokens, settings and business rules are stored unencrypted in the user's state directory. Limit access and avoid sharing buyer data with the agent unnecessarily.
+A dry run validates the input locally. Real calls require the seller's OAuth authorization. Writes through direct commands or `call` require `--confirm` (alias `--yes`). Show the seller a preview and wait for approval. Never put secrets in chat. Local tokens, settings and business rules are stored unencrypted in the user's state directory. Limit access and avoid sharing buyer data with the agent unnecessarily.
 
 Existing MCP clients can keep using `serve` and the same `meli_*` tools. Preserve the state directory when upgrading. Run `install` only for optional MCP registration.

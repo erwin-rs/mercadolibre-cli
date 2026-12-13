@@ -4,6 +4,7 @@
     "group": "cuenta",
     "tool": "meli_account",
     "description": "Ver la cuenta de Mercado Libre conectada (id, apodo, país).",
+    "flags": {},
     "inputSchema": {
       "properties": {},
       "title": "meli_accountArguments",
@@ -20,6 +21,12 @@
     "group": "negocio",
     "tool": "meli_active_rules_status",
     "description": "Ver qué publicaciones activas tienen regla de precio guardada.",
+    "flags": {
+      "limit": "limit",
+      "arg-offset": "offset",
+      "scan": "scan",
+      "scroll-id": "scroll_id"
+    },
     "inputSchema": {
       "properties": {
         "limit": {
@@ -64,6 +71,9 @@
     "group": "publicidad",
     "tool": "meli_advertisers",
     "description": "Listá los anunciantes disponibles para Product Ads, Display o Brand Ads.",
+    "flags": {
+      "product-id": "product_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -93,6 +103,10 @@
     "group": "promociones",
     "tool": "meli_analyze_deal_of_day",
     "description": "Evaluar una Oferta del Día contra las reglas locales, sin escribir.",
+    "flags": {
+      "item-id": "item_id",
+      "deal-price": "deal_price"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -122,6 +136,11 @@
     "group": "preguntas",
     "tool": "meli_answer_question",
     "description": "Enviar la respuesta a una pregunta (solo con pedido explícito del usuario).",
+    "flags": {
+      "question-id": "question_id",
+      "text": "text",
+      "explicitly-requested": "explicitly_requested"
+    },
     "inputSchema": {
       "properties": {
         "question_id": {
@@ -156,6 +175,15 @@
     "group": "generico",
     "tool": "meli_api_request",
     "description": "Consultar una ruta JSON de la API oficial que no tenga un comando propio. Las escrituras tienen restricciones.",
+    "flags": {
+      "method": "method",
+      "path": "path",
+      "query": "query",
+      "body": "body",
+      "headers": "headers",
+      "catalog-confirmed": "catalog_confirmed",
+      "explicitly-requested": "explicitly_requested"
+    },
     "inputSchema": {
       "properties": {
         "method": {
@@ -234,6 +262,11 @@
     "group": "promociones",
     "tool": "meli_apply_deal_of_day",
     "description": "Aplicar una Oferta del Día (cambia el precio efectivo; pedido explícito).",
+    "flags": {
+      "item-id": "item_id",
+      "deal-price": "deal_price",
+      "explicitly-requested": "explicitly_requested"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -268,6 +301,9 @@
     "group": "facturación",
     "tool": "meli_billing_details",
     "description": "Consultá cargos y bonificaciones por número de orden.",
+    "flags": {
+      "order-ids": "order_ids"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -294,6 +330,7 @@
     "group": "negocio",
     "tool": "meli_business_memory",
     "description": "Leer reglas y políticas guardadas.",
+    "flags": {},
     "inputSchema": {
       "properties": {},
       "title": "meli_business_memoryArguments",
@@ -310,6 +347,13 @@
     "group": "publicaciones",
     "tool": "meli_catalog_audit",
     "description": "Auditar todo el catálogo en una llamada y exportar todas las coincidencias si hace falta.",
+    "flags": {
+      "status": "status",
+      "title-contains": "title_contains",
+      "stock-below": "stock_below",
+      "sample-limit": "sample_limit",
+      "export-csv": "export_csv"
+    },
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -360,6 +404,9 @@
     "group": "catalogo",
     "tool": "meli_catalog_eligibility",
     "description": "Ver si una publicación puede ir a catálogo.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -384,6 +431,9 @@
     "group": "catalogo",
     "tool": "meli_catalog_product",
     "description": "Ver un producto de catálogo.",
+    "flags": {
+      "product-id": "product_id"
+    },
     "inputSchema": {
       "properties": {
         "product_id": {
@@ -408,6 +458,10 @@
     "group": "publicaciones",
     "tool": "meli_category",
     "description": "Ver una categoría y sus atributos obligatorios.",
+    "flags": {
+      "category-id": "category_id",
+      "attributes": "attributes"
+    },
     "inputSchema": {
       "properties": {
         "category_id": {
@@ -437,6 +491,9 @@
     "group": "posventa",
     "tool": "meli_claim",
     "description": "Consultá el estado y el motivo de un reclamo.",
+    "flags": {
+      "claim-id": "claim_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -463,6 +520,9 @@
     "group": "posventa",
     "tool": "meli_claim_returns",
     "description": "Buscá la devolución asociada a un reclamo.",
+    "flags": {
+      "claim-id": "claim_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -489,6 +549,10 @@
     "group": "preguntas",
     "tool": "meli_clear_question_attempt",
     "description": "Liberar el bloqueo local de una pregunta tras verificar.",
+    "flags": {
+      "question-id": "question_id",
+      "explicitly-requested": "explicitly_requested"
+    },
     "inputSchema": {
       "properties": {
         "question_id": {
@@ -518,6 +582,11 @@
     "group": "kits",
     "tool": "meli_combo_plan",
     "description": "Planificar un combo/kit/pack a partir de mis publicaciones: componentes, precio, título, imágenes y llamada lista.",
+    "flags": {
+      "item-ids": "item_ids",
+      "quantities": "quantities",
+      "discount-pct": "discount_pct"
+    },
     "inputSchema": {
       "properties": {
         "item_ids": {
@@ -572,6 +641,10 @@
     "group": "catalogo",
     "tool": "meli_compare_catalog",
     "description": "Comparar una publicación con un producto de catálogo (no vincula).",
+    "flags": {
+      "item-id": "item_id",
+      "product-id": "product_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -601,6 +674,10 @@
     "group": "publicaciones",
     "tool": "meli_create_item",
     "description": "Crear una publicación común (validala antes con meli_api_request POST /items/validate).",
+    "flags": {
+      "data": "data",
+      "catalog-confirmed": "catalog_confirmed"
+    },
     "inputSchema": {
       "properties": {
         "data": {
@@ -631,6 +708,7 @@
     "group": "cuenta",
     "tool": "meli_currencies",
     "description": "Listá las monedas y sus decimales.",
+    "flags": {},
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -649,6 +727,10 @@
     "group": "ayuda",
     "tool": "meli_find_tool",
     "description": "Buscar la herramienta y la receta correctas escribiendo el pedido en lenguaje natural.",
+    "flags": {
+      "query": "query",
+      "max-results": "max_results"
+    },
     "inputSchema": {
       "properties": {
         "query": {
@@ -679,6 +761,9 @@
     "group": "stock",
     "tool": "meli_full_stock",
     "description": "Revisá las existencias de un inventario en Full.",
+    "flags": {
+      "inventory-id": "inventory_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -705,6 +790,9 @@
     "group": "publicaciones",
     "tool": "meli_get_description",
     "description": "Leer la descripción de una publicación.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -729,6 +817,9 @@
     "group": "publicaciones",
     "tool": "meli_get_item",
     "description": "Ver una publicación completa (atributos, fotos, estado).",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -753,6 +844,9 @@
     "group": "publicaciones",
     "tool": "meli_get_items",
     "description": "Ver hasta 20 publicaciones juntas.",
+    "flags": {
+      "item-ids": "item_ids"
+    },
     "inputSchema": {
       "properties": {
         "item_ids": {
@@ -780,6 +874,9 @@
     "group": "pedidos",
     "tool": "meli_get_order",
     "description": "Ver un pedido.",
+    "flags": {
+      "order-id": "order_id"
+    },
     "inputSchema": {
       "properties": {
         "order_id": {
@@ -804,6 +901,9 @@
     "group": "ayuda",
     "tool": "meli_get_recipe",
     "description": "Leer una receta paso a paso (herramientas exactas y ejemplos de argumentos).",
+    "flags": {
+      "recipe-id": "recipe_id"
+    },
     "inputSchema": {
       "properties": {
         "recipe_id": {
@@ -829,6 +929,9 @@
     "group": "pedidos",
     "tool": "meli_get_shipment",
     "description": "Ver un envío.",
+    "flags": {
+      "shipment-id": "shipment_id"
+    },
     "inputSchema": {
       "properties": {
         "shipment_id": {
@@ -853,6 +956,9 @@
     "group": "guia",
     "tool": "meli_guia_imagen",
     "description": "Ver una figura o fórmula de la guía operativa.",
+    "flags": {
+      "numero": "numero"
+    },
     "inputSchema": {
       "properties": {
         "numero": {
@@ -878,6 +984,7 @@
     "group": "guia",
     "tool": "meli_guia_indice",
     "description": "Índice de la guía operativa de Mercado Libre (SEO, fotos, reputación, publicidad).",
+    "flags": {},
     "inputSchema": {
       "properties": {},
       "title": "meli_guia_indiceArguments",
@@ -895,6 +1002,9 @@
     "group": "guia",
     "tool": "meli_guia_seccion",
     "description": "Leer una sección de la guía operativa (reglas de fotos, títulos, precios).",
+    "flags": {
+      "seccion": "seccion"
+    },
     "inputSchema": {
       "properties": {
         "seccion": {
@@ -930,6 +1040,9 @@
     "group": "publicaciones",
     "tool": "meli_item_performance",
     "description": "Ver calidad de la publicación y qué mejorar.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -954,6 +1067,9 @@
     "group": "precios",
     "tool": "meli_item_prices",
     "description": "Consultá los precios registrados para una publicación.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -980,6 +1096,9 @@
     "group": "promociones",
     "tool": "meli_item_promotions",
     "description": "Ver promociones candidatas y activas de una publicación.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -1004,6 +1123,9 @@
     "group": "publicaciones",
     "tool": "meli_item_reviews",
     "description": "Leé opiniones sobre el producto publicado.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1030,6 +1152,9 @@
     "group": "publicaciones",
     "tool": "meli_item_variations",
     "description": "Listá las variaciones de una publicación.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1056,6 +1181,10 @@
     "group": "publicaciones",
     "tool": "meli_item_visits",
     "description": "Consultá visitas diarias de una publicación durante los últimos 1 a 60 días.",
+    "flags": {
+      "item-id": "item_id",
+      "last": "last"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1088,6 +1217,14 @@
     "group": "publicaciones",
     "tool": "meli_list_items",
     "description": "Listar solo los IDs de publicaciones de un vendedor (paginado o scroll).",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "status": "status",
+      "scroll-id": "scroll_id",
+      "scan": "scan"
+    },
     "inputSchema": {
       "properties": {
         "seller_id": {
@@ -1151,6 +1288,11 @@
     "group": "precios",
     "tool": "meli_listing_fees",
     "description": "Estimá comisiones de venta por sitio, categoría y precio.",
+    "flags": {
+      "site-id": "site_id",
+      "category-id": "category_id",
+      "price": "price"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1188,6 +1330,9 @@
     "group": "publicaciones",
     "tool": "meli_listing_types",
     "description": "Listá los tipos de publicación del país.",
+    "flags": {
+      "site-id": "site_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1214,6 +1359,9 @@
     "group": "cuenta",
     "tool": "meli_missed_feeds",
     "description": "Recuperá notificaciones perdidas por la aplicación.",
+    "flags": {
+      "app-id": "app_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1240,6 +1388,14 @@
     "group": "publicaciones",
     "tool": "meli_my_items",
     "description": "Listar mis publicaciones con título, precio, stock, foto y user_product_id en una consulta.",
+    "flags": {
+      "status": "status",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "sku": "sku",
+      "seller-sku": "seller_sku",
+      "title-contains": "title_contains"
+    },
     "inputSchema": {
       "properties": {
         "status": {
@@ -1308,6 +1464,9 @@
     "group": "cuenta",
     "tool": "meli_official_stores",
     "description": "Buscá las tiendas oficiales vinculadas al usuario.",
+    "flags": {
+      "user-id": "user_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1334,6 +1493,9 @@
     "group": "pedidos",
     "tool": "meli_pack",
     "description": "Reuní las órdenes de un mismo carrito.",
+    "flags": {
+      "pack-id": "pack_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1360,6 +1522,9 @@
     "group": "fotos",
     "tool": "meli_picture_errors",
     "description": "Ver por qué una imagen quedó en error o procesando.",
+    "flags": {
+      "picture-id": "picture_id"
+    },
     "inputSchema": {
       "properties": {
         "picture_id": {
@@ -1384,6 +1549,10 @@
     "group": "publicaciones",
     "tool": "meli_predict_category",
     "description": "Buscá el dominio y la categoría a partir del título del producto.",
+    "flags": {
+      "site-id": "site_id",
+      "q": "q"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1416,6 +1585,10 @@
     "group": "publicaciones",
     "tool": "meli_preview_item_changes",
     "description": "Vista previa (actual vs propuesto) de cambios en una publicación, sin escribir.",
+    "flags": {
+      "item-id": "item_id",
+      "changes": "changes"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -1446,6 +1619,9 @@
     "group": "precios",
     "tool": "meli_price_to_win",
     "description": "Consultá el precio para competir en catálogo.",
+    "flags": {
+      "item-id": "item_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1472,6 +1648,13 @@
     "group": "promociones",
     "tool": "meli_promotion_items",
     "description": "Ver publicaciones candidatas de una campaña.",
+    "flags": {
+      "promotion-id": "promotion_id",
+      "promotion-type": "promotion_type",
+      "status": "status",
+      "limit": "limit",
+      "search-after": "search_after"
+    },
     "inputSchema": {
       "properties": {
         "promotion_id": {
@@ -1530,6 +1713,9 @@
     "group": "preguntas",
     "tool": "meli_question_attempt",
     "description": "Ver el estado de un intento de respuesta.",
+    "flags": {
+      "question-id": "question_id"
+    },
     "inputSchema": {
       "properties": {
         "question_id": {
@@ -1554,6 +1740,9 @@
     "group": "preguntas",
     "tool": "meli_question_context",
     "description": "Reunir pregunta + publicación + políticas del negocio para redactar la respuesta.",
+    "flags": {
+      "question-id": "question_id"
+    },
     "inputSchema": {
       "properties": {
         "question_id": {
@@ -1578,6 +1767,9 @@
     "group": "preguntas",
     "tool": "meli_question_detail",
     "description": "Ver una pregunta y su estado.",
+    "flags": {
+      "question-id": "question_id"
+    },
     "inputSchema": {
       "properties": {
         "question_id": {
@@ -1602,6 +1794,10 @@
     "group": "negocio",
     "tool": "meli_save_business_policy",
     "description": "Guardar una política del negocio (envíos, facturación, garantía).",
+    "flags": {
+      "topic": "topic",
+      "rule-text": "rule_text"
+    },
     "inputSchema": {
       "properties": {
         "topic": {
@@ -1631,6 +1827,13 @@
     "group": "negocio",
     "tool": "meli_save_product_rule",
     "description": "Guardar precio mínimo público y descuento máximo de una publicación.",
+    "flags": {
+      "item-id": "item_id",
+      "minimum-advertised-price": "minimum_advertised_price",
+      "max-discount-pct": "max_discount_pct",
+      "cost": "cost",
+      "notes": "notes"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -1689,6 +1892,12 @@
     "group": "catalogo",
     "tool": "meli_search_catalog",
     "description": "Buscar productos del catálogo de Mercado Libre por texto.",
+    "flags": {
+      "site-id": "site_id",
+      "q": "q",
+      "limit": "limit",
+      "arg-offset": "offset"
+    },
     "inputSchema": {
       "properties": {
         "site_id": {
@@ -1728,6 +1937,12 @@
     "group": "pedidos",
     "tool": "meli_search_orders",
     "description": "Listar pedidos (ventas) del vendedor, más nuevos primero.",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset",
+      "sort": "sort"
+    },
     "inputSchema": {
       "properties": {
         "seller_id": {
@@ -1767,6 +1982,9 @@
     "group": "cuenta",
     "tool": "meli_seller_profile",
     "description": "Consultá el perfil y la reputación del vendedor.",
+    "flags": {
+      "user-id": "user_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1793,6 +2011,12 @@
     "group": "promociones",
     "tool": "meli_seller_promotions",
     "description": "Listar las campañas de promoción del vendedor.",
+    "flags": {
+      "seller-id": "seller_id",
+      "promotion-type": "promotion_type",
+      "limit": "limit",
+      "search-after": "search_after"
+    },
     "inputSchema": {
       "properties": {
         "seller_id": {
@@ -1846,6 +2070,10 @@
     "group": "fotos",
     "tool": "meli_set_item_pictures",
     "description": "Reemplazar todas las fotos de una publicación (URLs HTTPS o picture_ids, en orden).",
+    "flags": {
+      "item-id": "item_id",
+      "picture-urls": "picture_urls"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -1878,6 +2106,9 @@
     "group": "envíos",
     "tool": "meli_shipment_costs",
     "description": "Consultá los costos del envío y cómo se reparten.",
+    "flags": {
+      "shipment-id": "shipment_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1904,6 +2135,9 @@
     "group": "envíos",
     "tool": "meli_shipment_delays",
     "description": "Consultá demoras del envío. Un 404 puede indicar que no hay retrasos.",
+    "flags": {
+      "shipment-id": "shipment_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1930,6 +2164,9 @@
     "group": "envíos",
     "tool": "meli_shipment_history",
     "description": "Reconstruí los cambios de estado de un envío.",
+    "flags": {
+      "shipment-id": "shipment_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1956,6 +2193,9 @@
     "group": "envíos",
     "tool": "meli_shipment_items",
     "description": "Identificá los artículos y las cantidades del paquete.",
+    "flags": {
+      "shipment-id": "shipment_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1982,6 +2222,10 @@
     "group": "envíos",
     "tool": "meli_shipping_options",
     "description": "Cotizá opciones de envío para un código postal.",
+    "flags": {
+      "item-id": "item_id",
+      "zip-code": "zip_code"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2014,6 +2258,9 @@
     "group": "publicaciones",
     "tool": "meli_site_categories",
     "description": "Consultá las categorías principales de un sitio.",
+    "flags": {
+      "site-id": "site_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2040,6 +2287,7 @@
     "group": "cuenta",
     "tool": "meli_sites",
     "description": "Identificá los sitios de Mercado Libre y sus países.",
+    "flags": {},
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -2058,6 +2306,7 @@
     "group": "ayuda",
     "tool": "meli_start_here",
     "description": "Mapa de qué herramienta usar para cada pedido, reglas de oro y recetas.",
+    "flags": {},
     "inputSchema": {
       "properties": {},
       "title": "meli_start_hereArguments",
@@ -2075,6 +2324,7 @@
     "group": "ayuda",
     "tool": "meli_status",
     "description": "Diagnóstico: versión, modo lectura/escritura, permisos autorizados y cuenta conectada.",
+    "flags": {},
     "inputSchema": {
       "properties": {},
       "title": "meli_statusArguments",
@@ -2091,6 +2341,9 @@
     "group": "publicaciones",
     "tool": "meli_technical_specs",
     "description": "Identificá los campos de la ficha técnica de una categoría.",
+    "flags": {
+      "category-id": "category_id"
+    },
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2117,6 +2370,11 @@
     "group": "preguntas",
     "tool": "meli_unanswered_questions",
     "description": "Listar preguntas de compradores sin responder.",
+    "flags": {
+      "seller-id": "seller_id",
+      "limit": "limit",
+      "arg-offset": "offset"
+    },
     "inputSchema": {
       "properties": {
         "seller_id": {
@@ -2151,6 +2409,10 @@
     "group": "publicaciones",
     "tool": "meli_update_description",
     "description": "Reemplazar la descripción de una publicación.",
+    "flags": {
+      "item-id": "item_id",
+      "plain-text": "plain_text"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -2180,6 +2442,11 @@
     "group": "publicaciones",
     "tool": "meli_update_item",
     "description": "Cambiar precio, stock, estado, fotos, atributos o variaciones de una publicación (para varias, una llamada por cada una).",
+    "flags": {
+      "item-id": "item_id",
+      "changes": "changes",
+      "catalog-confirmed": "catalog_confirmed"
+    },
     "inputSchema": {
       "properties": {
         "item_id": {
@@ -2215,6 +2482,9 @@
     "group": "fotos",
     "tool": "meli_upload_picture",
     "description": "Subir una imagen (archivo local, base64 o URL) a Mercado Libre y obtener su picture_id.",
+    "flags": {
+      "image": "image"
+    },
     "inputSchema": {
       "properties": {
         "image": {
@@ -2241,6 +2511,9 @@
     "group": "stock",
     "tool": "meli_user_product",
     "description": "Ver un User Product.",
+    "flags": {
+      "user-product-id": "user_product_id"
+    },
     "inputSchema": {
       "properties": {
         "user_product_id": {
@@ -2265,6 +2538,9 @@
     "group": "stock",
     "tool": "meli_user_product_stock",
     "description": "Ver el stock por ubicación de un User Product.",
+    "flags": {
+      "user-product-id": "user_product_id"
+    },
     "inputSchema": {
       "properties": {
         "user_product_id": {

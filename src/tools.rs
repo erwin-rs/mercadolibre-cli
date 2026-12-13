@@ -412,7 +412,7 @@ async fn status(api: &Api) -> Value {
             result["cuenta"] = select(&profile, &["id", "nickname", "site_id"]);
             if missing_perms {
                 result["proximo_paso"] = json!(
-                    "En el DevCenter habilitá todos los permisos funcionales de Mercado Libre y ejecutá `mercadolibre-mcp authorize`."
+                    "En el DevCenter habilitá todos los permisos funcionales de Mercado Libre y ejecutá `mercadolibre authorize`."
                 );
             }
         }
@@ -420,7 +420,7 @@ async fn status(api: &Api) -> Value {
             result["ok"] = json!(false);
             result["error"] = json!(error.to_string());
             result["proximo_paso"] = json!(
-                "Ejecutá `mercadolibre-mcp doctor --json` en la terminal y seguí su próximo paso (guía: docs/AGENT_INSTALL.md)."
+                "Ejecutá `mercadolibre doctor --json` en la terminal y seguí su próximo paso (guía: docs/AGENT_INSTALL.md)."
             );
         }
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- `mercadolibre` expone 75 comandos directos con opciones tipadas y ayuda individual. Por ejemplo, `mercadolibre shipment-history --shipment-id 123 --dry-run`.
+- El binario y la compilación son independientes de Cli-craft. La CLI llama a las funciones locales de Rust sin iniciar un servidor. Se mantiene MCP con `serve`.
+- Si venís de MCP o de la CLI 0.4, seguí la [guía de actualización](docs/AGENT_INSTALL.md). Se conservan las credenciales, el estado y los nombres anteriores. Las escrituras requieren `--confirm` o `--yes`.
+- El sitio publica las opciones de cada comando, los nombres para JSON y la equivalencia con MCP.
+
 ## 0.4.0
 
 - Mercado Libre CLI integra Cli-craft 0.1.0 en el ejecutable. Los agentes pueden buscar comandos, leer esquemas, validar argumentos y trabajar con JSON sin configurar un servidor.

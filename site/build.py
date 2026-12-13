@@ -11,13 +11,14 @@ release = repo + '/releases/latest'
 guide = repo + '/blob/main/docs/AGENT_INSTALL.md'
 version = next(line.split('"')[1] for line in (root/'Cargo.toml').read_text().splitlines() if line.startswith('version ='))
 tools = json.loads((root/'src/data/mcp_contract.json').read_text())['tools']
+operations = json.loads((root/'src/data/commands.json').read_text())
 routes = json.loads((root/'src/data/routes.json').read_text())
 catalog = json.loads((root/'src/data/recipes.json').read_text())['catalog']
 assert {t["name"] for t in tools} == set(catalog)
 total = len(tools)
 pages = {}
 nav = {'windows':'Cómo empezar','ejemplos':'Ejemplos','comandos':'Comandos'}
-prompt = f'Conectá mi cuenta de Mercado Libre en esta computadora siguiendo {guide}. Usá la CLI de Cli-craft. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.'
+prompt = f'Conectá mi cuenta de Mercado Libre en esta computadora siguiendo {guide}. Usá la CLI autónoma mercadolibre. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.'
 icon = '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5q0-2-2-2H5Q3 3 3 5v8q0 2 2 2"/></svg>'
 
 def copy(target, label='Copiar pedido para mi IA'):
@@ -33,7 +34,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
     directory = out/slug
     directory.mkdir(exist_ok=True)
     links = ''.join(f'<a href="{rel}{key}/"'+(' aria-current="page"' if slug==key else '')+f'>{name}</a>' for key,name in nav.items())
-    app = {'@type':'SoftwareApplication','@id':base+'#cli','name':'Mercado Libre CLI','alternateName':'cli-craft-mercadolibre','url':base,'operatingSystem':'Windows 11, Linux, macOS','applicationCategory':'BusinessApplication','softwareVersion':version,'license':repo+'/blob/main/LICENSE','downloadUrl':release,'offers':{'@type':'Offer','price':0,'priceCurrency':'USD'},'author':{'@type':'Person','name':'fedeclavero','url':'https://github.com/fedeclavero'}}
+    app = {'@type':'SoftwareApplication','@id':base+'#cli','name':'Mercado Libre CLI','alternateName':'mercadolibre','url':base,'operatingSystem':'Windows 11, Linux, macOS','applicationCategory':'BusinessApplication','softwareVersion':version,'license':repo+'/blob/main/LICENSE','downloadUrl':release,'offers':{'@type':'Offer','price':0,'priceCurrency':'USD'},'author':{'@type':'Person','name':'fedeclavero','url':'https://github.com/fedeclavero'}}
     graph=[app,{'@type':'WebSite','@id':base+'#site','name':'Mercado Libre CLI','url':base,'inLanguage':'es-AR'},{'@type':kind,'headline':heading,'name':title,'description':description,'url':url,'inLanguage':'es-AR','about':{'@id':base+'#cli'},'isPartOf':{'@id':base+'#site'},'image':base+'assets/portada.png'}]
     if slug:
         graph.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Inicio','item':base},{'@type':'ListItem','position':2,'name':heading,'item':url}]})
@@ -68,13 +69,13 @@ samples=[
 ('Preguntas','¿Cómo le contesto a quien preguntó por la mochila?', 'La ficha dice que mide 42 × 30 cm. Falta la medida del bolsillo para saber si entra su notebook. Dejé la respuesta pendiente.', 'preguntas')]
 choices=''.join(f'<button type="button" data-demo="demo-{key}" aria-controls="demo-{key}">{name}</button>' for name,_,_,key in samples)
 chat=''.join(f'<div id="demo-{key}" class="sample"><blockquote>{ask}</blockquote><p>{reply}</p><a href="ejemplos/#{key}">Copiá el ejemplo de {name.lower()}</a></div>' for name,ask,reply,key in samples)
-page('', 'Mercado Libre CLI para agentes de IA | Stock, ventas y envíos','Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con Cli-craft.', 'Tu tienda de Mercado Libre, en una charla.', 'Pedile a tu IA que revise el stock, ubique un envío o prepare una respuesta. Copiá este pedido y pegalo en el chat del agente que usás en tu compu.', f'''
+page('', 'Mercado Libre CLI para agentes de IA | Stock, ventas y envíos','Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con un solo ejecutable.', 'Tu tienda de Mercado Libre, en una charla.', 'Pedile a tu IA que revise el stock, ubique un envío o prepare una respuesta. Copiá este pedido y pegalo en el chat del agente que usás en tu compu.', f'''
 <section class="wrap section play"><div><h2>¿Qué le pedirías hoy?</h2><p>Elegí un tema para ver cómo sería la charla. Los datos son de ejemplo.</p><div class="choices" hidden>{choices}</div></div><div aria-live="polite">{chat}</div></section>
-<section class="wrap section split"><div><h2>Dejá que tu IA haga la parte técnica</h2><p>Mercado Libre CLI conecta al agente que usás en tu computadora con la API de tu cuenta de vendedor. El agente descarga una herramienta que ya viene lista y comprueba que funciona.</p><p>Si ya conectaste tu cuenta con el MCP de este proyecto, puede aprovechar esa autorización. Si es tu primera vez, te acompaña mientras creás la aplicación en Mercado Libre y revisás los permisos.</p><p><a href="windows/">Así es la primera conexión</a></p></div>
+<section class="wrap section split"><div><h2>Dejá que tu IA haga la parte técnica</h2><p>Mercado Libre CLI conecta al agente que usás en tu computadora con la API de tu cuenta de vendedor. El agente descarga una herramienta que ya viene lista y comprueba que funciona.</p><p>Si usabas el MCP o la CLI 0.4, ya podés actualizar a <strong>mercadolibre {version}</strong>. El agente puede reutilizar la autorización y conservar tu cliente MCP. Si es tu primera vez, te acompaña mientras creás la aplicación en Mercado Libre y revisás los permisos.</p><p><a href="windows/">Así es la primera conexión</a></p></div>
 <div><h2>Vos decidís qué cambia</h2><p>Probá con una pregunta concreta. Si una promoción parece conveniente, pedí ver el precio actual, el descuento y el precio final antes de aceptarla. Para revisar fotos, pedí una lista de publicaciones y el motivo de cada observación.</p><p>La CLI pide una confirmación al agente antes de escribir en la cuenta. El agente tiene que consultarte primero. Una lectura puede mostrar información privada de tus ventas.</p><p><a href="permisos/">Cómo cuidar los datos de tu negocio</a></p></div></section>
 <section class="wrap section faq"><h2>Antes de conectar tu cuenta</h2>
 <details open><summary>¿Sirve con la IA que ya uso?</summary><p>Sí, si tu agente puede descargar archivos y ejecutar comandos locales en tu equipo. Por ejemplo, podés usar una sesión local de Codex o Claude Code con esos permisos. Un chat que solo recibe texto puede ayudarte a preparar el pedido, pero necesita acceso a tu equipo para hacerlo efectivo.</p></details>
-<details><summary>¿Qué tengo que instalar en Windows?</summary><p>Si ya usás un agente local, pasale el pedido del inicio. El agente descarga y verifica el archivo para Windows 11. Cli-craft viene integrado. No necesitás Rust, Python ni Node.js. Podés pedirle una prueba sin conectar la cuenta.</p></details>
+<details><summary>¿Qué tengo que instalar en Windows?</summary><p>Si ya usás un agente local, pasale el pedido del inicio. El agente descarga y verifica el archivo para Windows 11. Alcanza con un único ejecutable. Podés usarlo sin instalar Rust, Python, Node.js ni un servidor MCP. Podés pedirle una prueba sin conectar la cuenta.</p></details>
 <details><summary>¿Cuánto cuesta?</summary><p>El proyecto se distribuye gratis bajo licencia MIT. El servicio de IA que elijas puede cobrar por el uso del agente. Las comisiones de Mercado Libre se siguen aplicando según las condiciones de tu cuenta.</p></details>
 <details><summary>¿Qué puede consultar?</summary><p>La versión {version} tiene <a href="comandos/">{total} operaciones</a>, entre ellas auditoría de publicaciones, stock por ubicación, preguntas pendientes y costos de envío. Los datos disponibles dependen de tu país, los permisos y el tipo de cuenta.</p></details>
 <details><summary>¿Tengo que dejar la computadora prendida?</summary><p>El agente usa la herramienta cuando se lo pedís. Si querés una revisión cada mañana, el agente tiene que poder programarla y acceder al equipo a esa hora. Con la computadora apagada, la CLI local no puede consultar ventas.</p></details></section>''',kind='WebPage')
@@ -87,7 +88,7 @@ page('windows','Cómo conectar Mercado Libre a tu IA en Windows 11','Copiá el p
 <li><strong>El agente revisa tu equipo.</strong> Busca una instalación previa, descarga la CLI desde <a href="{release}">GitHub Releases</a> y verifica el archivo. Puede ejecutar una prueba con un número de envío ficticio. Esa prueba valida el formato del pedido.</li>
 <li><strong>Vos revisás el acceso.</strong> Si falta la conexión, el agente te guía para crear una aplicación en el <a href="https://developers.mercadolibre.com.ar/">portal de desarrolladores</a>. Podés necesitar tu segundo factor de autenticación. Ingresá los datos sensibles solo en los campos que correspondan, fuera de la conversación.</li>
 <li><strong>Confirmás la cuenta.</strong> El agente comprueba qué vendedor quedó conectado. Revisá el apodo y el país antes de consultar pedidos, sobre todo si administrás más de una tienda.</li></ol>
-<h2>Si ya usabas el MCP</h2><p>Pedile al agente que conserve la configuración y verifique la autorización existente. Podés seguir usando tu cliente MCP mientras probás la CLI. Con una conexión válida evitás crear otra aplicación y volver a generar credenciales.</p>
+<h2>Si ya usabas el MCP o la CLI 0.4</h2><p>La versión {version} incluye comandos directos en un único archivo, <code>mercadolibre.exe</code>. Funciona sin un servidor activo. Pedile al agente que conserve la configuración y verifique la autorización existente. Podés seguir usando tu cliente MCP mientras probás la CLI. Con una conexión válida evitás crear otra aplicación y volver a generar credenciales.</p>
 <h2>Cómo saber si quedó listo</h2><p>Probá con una publicación que conozcas. Pedile al agente que te diga el título y cuántas unidades quedan. Si vendés variantes, revisá que haya elegido el talle o color correcto. Un resultado vacío puede deberse a un filtro o a otra cuenta.</p>
 <h2>También en macOS y Linux</h2><p>El mismo pedido sirve en Mac con Apple Silicon o Intel y en Linux x86-64. En Windows 11 hay un ejecutable x64. En ARM64 se usa emulación x64. La <a href="{guide}">guía para agentes</a> identifica los archivos para cada plataforma.</p>
 <p><a href="../ejemplos/">Probá con un pedido de tu tienda</a> o revisá <a href="../permisos/">qué permisos necesita tu IA</a>.</p>''')
@@ -126,14 +127,20 @@ for tool in sorted(tools,key=lambda t:t['name']):
     desc=desc.replace('MIS ','mis ').replace('UNA ','una ').replace('TODAS ','todas ').replace(' REAL ',' ').replace('tool','herramienta').replace('en 1 llamada','en una consulta')
     if cmd=='api-request':desc='Consultar una ruta JSON de la API oficial que no tenga un comando propio. Las escrituras tienen restricciones.'
     mode='Consulta' if tool['annotations'].get('readOnlyHint') else 'Requiere confirmación' if cmd!='api-request' else 'Confirmación salvo GET'
-    params=', '.join(tool['inputSchema'].get('required',[])) or 'ninguno'
-    rows+=f'<section id="{cmd}" class="command"><h2><a href="#{cmd}">{cmd}</a></h2><p>{escape(desc)}</p><div class="meta"><span>{mode}</span><span>Campos obligatorios · {params}</span><code>{name}</code></div></section>'
-    index.append({'command':cmd,'group':area,'tool':name,'description':desc,'inputSchema':tool['inputSchema'],'annotations':tool['annotations']})
+    op=operations[cmd]
+    assert op['tool']==name
+    flags=op['flags']
+    required=tool['inputSchema'].get('required',[])
+    params=', '.join('--'+flag for flag,key in flags.items() if key in required) or 'ninguna'
+    optional=', '.join('--'+flag for flag,key in flags.items() if key not in required)
+    options=f'<span>Opcionales · {optional}</span>' if optional else ''
+    rows+=f'<section id="{cmd}" class="command"><h2><a href="#{cmd}">{cmd}</a></h2><p>{escape(desc)}</p><div class="meta"><span>{mode}</span><span>Obligatorias · {params}</span>{options}<code>{name}</code></div></section>'
+    index.append({'command':cmd,'group':area,'tool':name,'description':desc,'flags':flags,'inputSchema':tool['inputSchema'],'annotations':tool['annotations']})
 (out/'commands.json').write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n')
-page('comandos',f'{total} comandos de Mercado Libre CLI y herramientas MCP', 'Buscá comandos de Cli-craft por tarea, nombre o parámetro. Consultá los campos obligatorios y la equivalencia con las herramientas MCP de Mercado Libre.', f'Los {total} comandos de Mercado Libre CLI', 'Buscá por tarea o por nombre. Cada entrada muestra los campos obligatorios y el nombre equivalente en MCP. El catálogo se genera desde el contrato de la CLI.', f'''
-<div class="catalog"><p>Para el agente, <code>tools -s shipment</code> filtra las operaciones y <code>describe shipment-history</code> devuelve el esquema completo. También está disponible el <a href="../commands.json">catálogo JSON</a>.</p>
-<pre>cli-craft-mercadolibre call shipment-history --arg shipment_id=123 --dry-run</pre>
-<p>La simulación comprueba los argumentos localmente. Las operaciones que modifican datos requieren <code>--confirm</code> en la CLI. Para una tarea concreta, consultá los <a href="../ejemplos/">ejemplos de uso</a>.</p><br>
+page('comandos',f'{total} comandos de Mercado Libre CLI y herramientas MCP', 'Buscá comandos de Mercado Libre por tarea, nombre o parámetro. Consultá los campos obligatorios y la equivalencia con las herramientas MCP de Mercado Libre.', f'Los {total} comandos de Mercado Libre CLI', 'Buscá por tarea o por nombre. Cada entrada muestra las opciones obligatorias, las opcionales y el nombre equivalente en MCP. El catálogo se genera desde el contrato de la CLI.', f'''
+<div class="catalog"><p>Usá <code>mercadolibre tools -s shipment</code> para filtrar el catálogo y <code>mercadolibre schema shipment-history</code> para consultar los tipos y los nombres de los campos JSON. También está disponible el <a href="../commands.json">catálogo JSON</a>.</p>
+<pre>mercadolibre shipment-history --shipment-id 123 --dry-run</pre>
+<p>La simulación comprueba los argumentos localmente. Las operaciones que modifican datos requieren <code>--confirm</code> o su alias <code>--yes</code> tras la autorización del vendedor. Para una tarea concreta, consultá los <a href="../ejemplos/">ejemplos de uso</a>.</p><br>
 <label for="search">Buscar un comando</label><input id="search" type="search" placeholder="Probá con envío, stock o precio"><output id="matches" aria-live="polite">{total} resultados</output>{rows}</div>''',kind='CollectionPage',full=True)
 
 links=''.join(f'<li><a href="../comandos/#{key[5:].replace("_","-")}">{key[5:].replace("_","-")}</a> · <code>GET {route["path"]}</code> · <a href="{route["source"]}">Documentación oficial</a></li>' for key,route in routes.items())
@@ -147,21 +154,23 @@ for title, path, query, topic, *headers in json.loads((root/'site/extra.json').r
     extras.append({'task':title,'tool':'meli_api_request','params':params,'source':source})
     examples_html+=f'<details><summary>{title}</summary><pre>{escape(json.dumps(params,ensure_ascii=False,indent=2))}</pre><a href="{source}">Consultar el recurso oficial</a></details>'
 (out/'requests.json').write_text(json.dumps(extras,ensure_ascii=False,indent=2)+'\n')
-page('api','API de Mercado Libre para vendedores | Cobertura de Cli-craft','Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.','Qué cubre la API para vendedores',f'La CLI reúne {total} operaciones. Algunas combinan varias consultas y otras trabajan con reglas locales. Esta versión suma {len(routes)} consultas de la API con parámetros definidos.',f'''
+page('api','API de Mercado Libre para vendedores | Cobertura de la CLI','Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.','Qué cubre la API para vendedores',f'La CLI reúne {total} operaciones. Algunas combinan varias consultas y otras trabajan con reglas locales. El catálogo incluye {len(routes)} consultas de la API con parámetros definidos.',f'''
 <h2>De la pregunta al recurso</h2><p>Para investigar un envío, el agente parte de la orden y busca el identificador del paquete. Puede consultar los artículos incluidos, reconstruir el historial y comprobar si Mercado Libre registró una demora. Cada consulta usa la misma autorización del vendedor.</p>
 <p>Para un cambio de precio conviene empezar por el precio vigente, la comisión estimada y los límites del negocio. El precio sugerido para competir en catálogo es un dato para tomar una decisión. El agente necesita una instrucción expresa para aplicar un cambio.</p>
-<h2>Consultas incorporadas en {version}</h2><p>Estos enlaces muestran los comandos, las rutas y sus fuentes. Los parámetros y las cabeceras fijas están en el <a href="{repo}/blob/main/src/data/routes.json">mapa de consultas</a>.</p><ul>{links}</ul>
+<h2>Consultas con rutas definidas</h2><p>Estos enlaces muestran los comandos, las rutas y sus fuentes. Los parámetros y las cabeceras fijas están en el <a href="{repo}/blob/main/src/data/routes.json">mapa de consultas</a>.</p><ul>{links}</ul>
 <h2>Operaciones que ya estaban disponibles</h2><p>El catálogo anterior incluye publicaciones y fotos, ventas, preguntas, promociones, productos de catálogo, stock por ubicación, guías y reglas comerciales. Las 49 operaciones previas se pueden invocar por CLI con el mismo esquema de argumentos. Consultá el <a href="../comandos/">índice completo</a>.</p>
-<h2>Más consultas para el agente</h2><p>Estas {len(extras)} plantillas usan un solo comando, <code>api-request</code>. Reemplazá cada valor entre llaves por el identificador correspondiente y enviá el objeto por entrada estándar a <code>call api-request --stdin --dry-run</code>. Revisá los requisitos del recurso antes de hacer la consulta real. El acceso depende de los permisos de la aplicación y del país.</p><p><a href="../requests.json">Descargar plantillas en JSON</a></p><div class="faq">{examples_html}</div>
+<h2>Más consultas para el agente</h2><p>Estas {len(extras)} plantillas usan un solo comando, <code>api-request</code>. Reemplazá cada valor entre llaves por el identificador correspondiente y enviá el objeto por entrada estándar a <code>mercadolibre api-request --stdin --dry-run</code>. Revisá los requisitos del recurso antes de hacer la consulta real. El acceso depende de los permisos de la aplicación y del país.</p><p><a href="../requests.json">Descargar plantillas en JSON</a></p><div class="faq">{examples_html}</div>
 <h2>Qué queda fuera</h2><p>La disponibilidad de cada recurso depende del país, el producto, los permisos y el tipo de cuenta. La CLI permite solicitudes JSON adicionales mediante <code>api-request</code>. Se admiten GET, POST, PUT, PATCH y DELETE con rutas relativas al dominio de la API. Las escrituras de promociones se limitan a Oferta del Día.</p>
 <p>El proyecto no incluye un receptor de notificaciones entrantes, una descarga binaria genérica ni un planificador. La carga de fotos tiene su propio comando. Las rutas que requieren otros formatos o permisos especiales necesitan una integración específica. El <a href="https://developers.mercadolibre.com.ar/">portal de desarrolladores</a> mantiene los requisitos por mercado.</p>''')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{u}</loc></url>\n' for u in pages)+'</urlset>\n')
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /mercadolibre-mcp/\nSitemap: {base}sitemap.xml\n')
 llms=f"""# Mercado Libre CLI
 
-> CLI para agentes de IA que pueden ejecutar comandos locales. Integra Cli-craft y conserva compatibilidad MCP. Proyecto independiente de Mercado Libre.
+> CLI para agentes de IA que pueden ejecutar comandos locales. Ejecutable autónomo con MCP opcional. Proyecto independiente de Mercado Libre.
 
 ## Para agentes
+
+Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible mercadolibre {version} con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
 
 - [Instalación y verificación]({guide})
 - [Catálogo de comandos y esquemas JSON]({base}commands.json)

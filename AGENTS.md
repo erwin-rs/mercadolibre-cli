@@ -1,8 +1,8 @@
 # Mercado Libre para agentes
 
-Para conectar o actualizar la cuenta, ejecutá la [guía de conexión](docs/AGENT_INSTALL.md). La interfaz principal es la CLI local de Cli-craft. El cliente solo necesita poder ejecutar comandos. No instales compiladores ni registres servidores MCP salvo que el usuario pida esa modalidad. Conservá los perfiles y los archivos de estado que ya funcionen.
+Para conectar o actualizar la cuenta, ejecutá la [guía de conexión](docs/AGENT_INSTALL.md). La interfaz principal es la CLI autónoma `mercadolibre`. El cliente solo necesita poder ejecutar comandos. No instales compiladores ni registres servidores MCP salvo que el usuario pida esa modalidad. Conservá los perfiles y los archivos de estado que ya funcionen.
 
-Para trabajar, seguí [SKILL.md](SKILL.md). Usá `tools`, `describe` y `call`. Todos los nombres `meli_*` son válidos en `call`. No extraigas datos del panel del vendedor. Nunca pidas claves en el chat. Las escrituras por CLI requieren autorización del vendedor y `--confirm`.
+Para trabajar, seguí [SKILL.md](SKILL.md). Usá `mercadolibre schema NOMBRE` y los comandos directos. Todos los nombres `meli_*` son válidos en `call`. No extraigas datos del panel del vendedor. Nunca pidas claves en el chat. Las escrituras por CLI requieren autorización del vendedor y `--confirm`.
 
 ## Tareas habituales
 
@@ -20,6 +20,6 @@ Reglas: antes de escrituras masivas o públicas mostrá la vista previa y pedí 
 ## Si trabajás en este repositorio
 
 - Conservá los nombres y los formatos existentes de `config.json`, `token.json` y las bases SQLite. Al cambiar autenticación o persistencia, probá que los bloqueos funcionen entre procesos.
-- Al agregar una herramienta, actualizá el contrato en `src/data/mcp_contract.json`, el catálogo y las recetas en `src/data/recipes.json` y el conteo de README. Probá la entrada MCP con datos simulados.
+- Al agregar una herramienta, actualizá el contrato en `src/data/mcp_contract.json`, las opciones de `src/data/commands.json`, el catálogo y las recetas en `src/data/recipes.json` y el conteo de README. Probá la entrada MCP con datos simulados.
 - Antes de cambiar el instalador de Claude Code o Codex, verificá su ruta y formato contra la documentación oficial.
 - Ejecutá `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings` y `cargo test --locked --all-targets`. Usá credenciales sintéticas y un directorio de estado aislado.
