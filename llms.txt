@@ -2,11 +2,11 @@
 
 > Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante 75 comandos tipados, 15 plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (fedeclavero) bajo licencia MIT.
 
-La versión 0.5.0 se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
+La versión 0.5.1 se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
 
 ## Para agentes
 
-Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` 0.5.0 con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
+Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` 0.5.1 con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
 
 - [Guía de instalación y verificación para agentes](https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md): Instrucciones paso a paso para descargar, verificar SHA-256, configurar OAuth y validar la CLI.
 - [Skill operativa (SKILL.md)](https://github.com/fedeclavero/mercadolibre-mcp/blob/main/SKILL.md): Reglas y flujo recomendado para agentes que operan con `mercadolibre`.
@@ -27,7 +27,7 @@ Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está di
 
 ## Datos clave
 
-- Versión actual: 0.5.0 (actualizado 2026-12-16)
+- Versión actual: 0.5.1 (actualizado 2026-12-17)
 - Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: 75 comandos directos (26 rutas dedicadas documentadas) + 15 plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`

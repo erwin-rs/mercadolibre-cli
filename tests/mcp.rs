@@ -37,6 +37,8 @@ async fn rpc(response: reqwest::Response) -> anyhow::Result<Value> {
 #[tokio::test]
 async fn streamable_http_can_discover_and_call_mcp_and_revokes_rotated_tokens() -> anyhow::Result<()>
 {
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let state = tempfile::tempdir()?;
     std::fs::write(state.path().join("http-token"), TOKEN)?;
     let port = std::net::TcpListener::bind("127.0.0.1:0")?
@@ -243,11 +245,25 @@ fn craft_cli_validates_without_credentials_or_writes() -> anyhow::Result<()> {
             .args(args)
             .output()?;
         assert_eq!(out.status.success(), ok, "{out:?}");
-        Ok(serde_json::from_slice(&out.stdout)?)
+        if ok {
+            Ok(serde_json::from_slice(&out.stdout)?)
+        } else {
+            assert!(
+                out.stdout.is_empty(),
+                "expected empty stdout on error: {out:?}"
+            );
+            assert_eq!(
+                out.status.code(),
+                Some(3),
+                "expected validation exit 3: {out:?}"
+            );
+            Ok(serde_json::from_slice(&out.stderr)?)
+        }
     };
     let first = run(&["schema", "--limit", "2", "--fields", "command"], true)?;
     assert_eq!(first["next_cursor"], "offset:2");
     assert_eq!(first["tools"][0].as_object().unwrap().len(), 1);
+    assert_eq!(first["items"][0].as_object().unwrap().len(), 1);
     assert_eq!(
         run(
             &["shipment-costs", "--arg", "shipment_id=123", "--dry-run"],
@@ -268,15 +284,17 @@ fn craft_cli_validates_without_credentials_or_writes() -> anyhow::Result<()> {
         )?["requires_confirmation"],
         true
     );
+    let write_err = run(
+        &[
+            "update-item",
+            "--params",
+            r#"{"item_id":"MLA1","changes":{"price":12}}"#,
+        ],
+        false,
+    )?;
+    assert_eq!(write_err["error"]["code"], "CONFIRMATION_REQUIRED");
     assert!(
-        run(
-            &[
-                "update-item",
-                "--params",
-                r#"{"item_id":"MLA1","changes":{"price":12}}"#
-            ],
-            false
-        )?["error"]
+        write_err["error"]["message"]
             .as_str()
             .unwrap()
             .contains("--confirm")
@@ -307,17 +325,30 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
             .args(args)
             .output()?;
         assert_eq!(out.status.success(), ok, "{args:?} {out:?}");
-        Ok(serde_json::from_slice(&out.stdout)?)
+        if ok {
+            Ok(serde_json::from_slice(&out.stdout)?)
+        } else {
+            assert!(
+                out.stdout.is_empty(),
+                "expected empty stdout on error: {out:?}"
+            );
+            Ok(serde_json::from_slice(&out.stderr)?)
+        }
     };
     let version = run(&["--version", "--json"], true)?;
     assert_eq!(version["name"], "mercadolibre");
+    assert_eq!(version["standard"], "agent-first-cli-2026");
     let schema = run(&["schema", "shipment-history"], true)?;
     assert_eq!(schema["flags"]["shipment-id"], "shipment_id");
+    assert!(schema["$schema"].is_string());
+    assert!(schema["output_schema"].is_object());
+    assert!(schema["exit_codes"].is_object());
     assert_eq!(schema, run(&["meli-shipment-history", "--describe"], true)?);
     let direct = run(
         &["shipment-history", "--shipment-id", "00123", "--dry-run"],
         true,
     )?;
+    assert!(direct["planned_actions"].is_array());
     assert_eq!(
         direct,
         run(
@@ -352,7 +383,13 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
         ],
         false,
     )?;
-    assert!(write["error"].as_str().unwrap().contains("--confirm"));
+    assert_eq!(write["error"]["code"], "CONFIRMATION_REQUIRED");
+    assert!(
+        write["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("--confirm")
+    );
     let api = run(
         &[
             "api-request",
@@ -370,13 +407,19 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
         true,
     )?;
     assert_eq!(find, json!({"query":"stock"}));
-    assert_eq!(
-        run(
-            &["find-tool", "--query", "stock", "--max-bytes", "10"],
-            true
-        )?["truncated"],
-        true
-    );
+    let trunc = run(
+        &["find-tool", "--query", "stock", "--max-bytes", "10"],
+        true,
+    )?;
+    assert_eq!(trunc["truncated"], true);
+    assert!(trunc["size_hint"]["full_bytes"].is_u64());
+    assert!(trunc["recovery_hint"].is_string());
+    let schema_trunc = run(&["schema", "--max-bytes", "140", "--json"], true)?;
+    assert_eq!(schema_trunc["truncated"], true);
+    assert!(schema_trunc["size_hint"]["full_bytes"].is_u64());
+    let empty = run(&["schema", "--search", "zzzz_no_match_999", "--json"], true)?;
+    assert_eq!(empty["total"], 0);
+    assert_eq!(empty["items"].as_array().unwrap().len(), 0);
     assert_eq!(std::fs::read_dir(state.path())?.count(), 0);
     Ok(())
 }

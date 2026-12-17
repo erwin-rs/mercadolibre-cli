@@ -1,4 +1,4 @@
-"""Optional developer tool. Print a reviewed Cli-craft 0.2 flag map without private paths."""
+"""Optional developer tool. Print a reviewed Cli-craft 0.3 flag map without private paths."""
 import json
 import os
 from pathlib import Path

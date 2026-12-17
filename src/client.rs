@@ -61,7 +61,13 @@ pub fn checked_path(path: &str) -> Result<&str> {
     Ok(path)
 }
 
+pub fn ensure_tls_provider() {
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
 pub fn http_client() -> Result<Client> {
+    ensure_tls_provider();
     Client::builder()
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
@@ -91,6 +97,7 @@ impl Api {
 
     #[cfg(test)]
     pub(crate) fn with_origin(origin: &str) -> Self {
+        ensure_tls_provider();
         Self {
             client: Client::builder()
                 .redirect(reqwest::redirect::Policy::none())

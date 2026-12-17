@@ -22,7 +22,7 @@ El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la 
 
 ## Para agentes que ejecutan comandos locales
 
-Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.5.0 incluye **75 comandos directos** con parámetros tipados. Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI se compila y se ejecuta sin Cli-craft. Cada comando llama directamente al código Rust de la integración. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
+Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.5.1 incluye **75 comandos directos** con parámetros tipados, errores RFC 9457 JSON por `stderr` con códigos de salida semánticos (`0`–`6`), `--format json|ndjson|toon|plain`, truncado progresivo `--max-bytes` y TLS con `ring` sin CMake (conformidad **Cli-craft 0.3 Gold 8/8**). Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI se compila y se ejecuta sin Cli-craft. Cada comando llama directamente al código Rust de la integración. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
 
 ```text
 mercadolibre tools -s shipment --fields command,description
@@ -59,4 +59,4 @@ python3 site/verify_cli.py target/release/mercadolibre
 
 Las pruebas usan datos simulados. El sitio estático se genera desde el mismo contrato de operaciones. El flujo de [integración continua](https://github.com/fedeclavero/mercadolibre-mcp/actions/workflows/ci.yml) prueba los binarios y el ZIP de Windows. Ver [contribuciones](CONTRIBUTING.md) y [cambios](CHANGELOG.md).
 
-Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). El mapa de opciones se generó con [Cli-craft 0.2](https://github.com/fedeclavero/Cli-craft). Las funciones de formato adaptadas de ese proyecto conservan su [licencia Apache 2.0](LICENSE-Cli-craft).
+Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). El mapa de opciones y el contrato Agent-First siguen [Cli-craft 0.3](https://github.com/fedeclavero/Cli-craft). Las funciones de formato adaptadas de ese proyecto conservan su [licencia Apache 2.0](LICENSE-Cli-craft).

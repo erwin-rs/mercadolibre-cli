@@ -130,7 +130,12 @@ impl Command {
             Self::Schema(args) => return args.run(),
             Self::Version { .. } => println!(
                 "{}",
-                json!({"name":"mercadolibre","version":env!("CARGO_PKG_VERSION"),"schema_version":"1"})
+                json!({
+                    "name": "mercadolibre",
+                    "version": env!("CARGO_PKG_VERSION"),
+                    "schema_version": "1",
+                    "standard": "agent-first-cli-2026"
+                })
             ),
             Self::Doctor(args) => return args.run().await,
             Self::Install(args) => return args.run().await,
@@ -146,6 +151,7 @@ impl Command {
 
 #[tokio::main]
 async fn main() -> ExitCode {
+    client::ensure_tls_provider();
     let mut argv: Vec<_> = std::env::args_os().collect();
     if argv.len() == 1 {
         argv.push("--help".into());
@@ -158,8 +164,15 @@ async fn main() -> ExitCode {
     match command.run().await {
         Ok(code) => code,
         Err(error) => {
+            if let Some(cli_err) = error.downcast_ref::<output::CliError>() {
+                eprintln!("{}", cli_err.to_rfc9457_envelope());
+                return ExitCode::from(cli_err.exit);
+            }
             if as_json {
-                println!("{}", json!({"ok":false,"error":error.to_string()}));
+                eprintln!(
+                    "{}",
+                    output::CliError::operational(error.to_string()).to_rfc9457_envelope()
+                );
             } else {
                 eprintln!("{error}");
             }

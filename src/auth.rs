@@ -653,6 +653,7 @@ mod tests {
             verifier: "fixture-verifier".into(),
         };
         attempt.save(&config).await?;
+        crate::client::ensure_tls_provider();
         let client = reqwest::Client::builder().no_proxy().build()?;
         let stale = Attempt::new()?;
         let error = stale
@@ -688,6 +689,7 @@ mod tests {
         let attempt = Attempt::new()?;
         let state = attempt.state.clone();
         let listener = tokio::spawn(server.receive(attempt, Duration::from_secs(10)));
+        crate::client::ensure_tls_provider();
         let http = reqwest::Client::builder()
             .tls_danger_accept_invalid_certs(true)
             .no_proxy()

@@ -1,4 +1,4 @@
-//! Direct command and flag names generated from tools/list with Cli-craft 0.2.
+//! Direct command and flag names generated from tools/list with Cli-craft 0.3.
 //! The checked-in mapping dispatches to Rust in-process, without a transport.
 use crate::{
     Cli, Command,
@@ -43,14 +43,18 @@ impl SchemaArgs {
             let server = Server::new(true)?;
             return schema(cli_exec::resolve_tool(server.tools(), &name)?);
         }
-        // Keep the old paginated envelope when callers request catalog options.
+        // Keep the paginated catalog envelope when callers request catalog options.
         if self.list.limit.is_some()
             || self.list.cursor.is_some()
             || self.list.format.is_some()
             || self.list.search.is_some()
             || self.list.fields.is_some()
+            || self.list.max_bytes.is_some()
         {
             return self.list.run();
+        }
+        if self.list.verbose && !self.list.quiet {
+            eprintln!("[mercadolibre] listing schema catalog");
         }
         let server = Server::new(true)?;
         let rows: Vec<_> = server.tools().iter().map(|tool| {
@@ -72,13 +76,80 @@ impl SchemaArgs {
 pub fn schema(tool: &Tool) -> Result<ExitCode> {
     let command = cli_exec::slugify(&tool.name);
     let op = &commands()[&command];
+    let read_only = tool
+        .annotations
+        .as_ref()
+        .and_then(|a| a.read_only_hint)
+        .unwrap_or(false);
+    let destructive = tool
+        .annotations
+        .as_ref()
+        .and_then(|a| a.destructive_hint)
+        .unwrap_or(false);
+    let idempotent = tool
+        .annotations
+        .as_ref()
+        .and_then(|a| a.idempotent_hint)
+        .unwrap_or(read_only);
+    let open_world = tool
+        .annotations
+        .as_ref()
+        .and_then(|a| a.open_world_hint)
+        .unwrap_or(true);
+    let requires_confirmation = if tool.name.as_ref() == "meli_api_request" {
+        true
+    } else {
+        !read_only
+    };
+    let example = if tool
+        .input_schema
+        .get("required")
+        .and_then(Value::as_array)
+        .is_some_and(|r| !r.is_empty())
+    {
+        format!("mercadolibre {command} --params '{{...}}' --dry-run --json")
+    } else {
+        format!("mercadolibre {command} --dry-run --json")
+    };
     println!(
         "{}",
         json!({
-            "command":command, "tool":tool.name,"summary":tool.description,
-            "flags":op.flags, "input_schema":tool.input_schema,
-            "destructive":tool.annotations.as_ref().and_then(|a|a.destructive_hint).unwrap_or(false),
-            "annotations":tool.annotations
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "command": command,
+            "tool": tool.name,
+            "summary": tool.description,
+            "flags": op.flags,
+            "input_schema": tool.input_schema,
+            "output_schema": {
+                "type": ["object", "array", "string", "number", "boolean", "null"],
+                "description": "JSON result returned by the Mercado Libre native backend."
+            },
+            "exit_codes": {
+                "0": "Success",
+                "1": "Operational or backend error",
+                "2": "Usage error (unknown option, missing value, unknown command)",
+                "3": "Validation error (schema mismatch, invalid field mask, missing --confirm/--yes)",
+                "4": "Authentication or permission error",
+                "5": "Transient transport or rate-limit error (retryable)",
+                "6": "Command or resource not found"
+            },
+            "input_examples": [example],
+            "next_actions": [
+                "mercadolibre schema",
+                format!("mercadolibre {command} --help")
+            ],
+            "destructive": destructive,
+            "annotations": {
+                "read_only": read_only,
+                "destructive": destructive,
+                "idempotent": idempotent,
+                "open_world": open_world,
+                "requires_confirmation": requires_confirmation,
+                "readOnlyHint": read_only,
+                "destructiveHint": destructive,
+                "idempotentHint": idempotent,
+                "openWorldHint": open_world,
+            }
         })
     );
     Ok(ExitCode::SUCCESS)
@@ -131,7 +202,26 @@ pub(super) fn parse(argv: Vec<OsString>) -> Command {
         }
         cli = cli.subcommand(sub);
     }
-    let matches = cli.get_matches_from(argv);
+    let matches = match cli.try_get_matches_from(argv) {
+        Ok(m) => m,
+        Err(e) => {
+            if matches!(
+                e.kind(),
+                clap::error::ErrorKind::DisplayHelp | clap::error::ErrorKind::DisplayVersion
+            ) {
+                e.exit();
+            }
+            let code = match e.kind() {
+                clap::error::ErrorKind::UnknownArgument => "UNKNOWN_OPTION",
+                clap::error::ErrorKind::InvalidSubcommand => "UNKNOWN_COMMAND",
+                _ => "USAGE_ERROR",
+            };
+            let msg = e.to_string();
+            let err = crate::output::CliError::new(2, code, "usage", msg.trim());
+            eprintln!("{}", err.to_rfc9457_envelope());
+            std::process::exit(2);
+        }
+    };
     if let Some((name, args)) = matches.subcommand()
         && let Some(op) = operations.get(name)
     {

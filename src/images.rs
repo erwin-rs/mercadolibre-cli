@@ -171,6 +171,7 @@ async fn download(mut url: Url) -> Result<Vec<u8>> {
         if addresses.is_empty() || addresses.iter().any(|address| !public_ip(address.ip())) {
             bail!(PUBLIC_ADDRESS_REQUIRED);
         }
+        crate::client::ensure_tls_provider();
         let mut builder = reqwest::Client::builder()
             .https_only(true)
             .no_proxy()

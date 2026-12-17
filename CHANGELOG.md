@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- Actualizado al estándar **Cli-craft 0.3** (`agent-first-cli-2026`, auditoría `cli-craft audit run` en banda **Gold 8/8**):
+  - Errores RFC 9457 JSON estrictamente por `stderr` (sin contaminar `stdout`) con códigos de salida semánticos (`0` éxito, `1` operacional, `2` uso, `3` validación/confirmación, `4` autenticación, `5` transitorio, `6` no encontrado).
+  - Descriptores completos en `schema <comando>` (`$schema`, `output_schema`, `exit_codes`, `annotations`, `input_examples`, `next_actions`), soporte de `schema --search`/`--limit`/`--fields`/`--max-bytes`/`--format json|ndjson|toon|plain`, truncado progresivo con `size_hint`/`recovery_hint` y `planned_actions` en `--dry-run`.
+  - Backend TLS de `reqwest` migrado de `aws-lc-sys` a `ring` (`rustls-no-provider` + `rustls` `ring`), eliminando la dependencia de CMake/NASM en compilaciones.
+  - `LICENSE-Cli-craft` actualizado al texto canónico verbatim SPDX Apache-2.0.
+
 ## 0.5.0
 
 - `mercadolibre` expone 75 comandos directos con opciones tipadas y ayuda individual. Por ejemplo, `mercadolibre shipment-history --shipment-id 123 --dry-run`.

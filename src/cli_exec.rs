@@ -1,10 +1,10 @@
-use crate::output::{self, OutputFormat};
+use crate::output::{self, CliError, OutputFormat};
 use std::fs;
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::Result;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use clap::Args;
 use rmcp::model::{JsonObject, Tool};
@@ -28,6 +28,21 @@ pub struct ToolsArgs {
     /// Filtra herramientas por texto en nombre, comando o descripción.
     #[arg(short, long)]
     pub search: Option<String>,
+    /// Máximo de bytes de salida. Si se supera devuelve un sobre truncado con size_hint.
+    #[arg(long)]
+    pub max_bytes: Option<usize>,
+    /// Omite el límite --max-bytes.
+    #[arg(long)]
+    pub full: bool,
+    /// Diagnóstico adicional en stderr (nunca en stdout).
+    #[arg(short, long)]
+    pub verbose: bool,
+    /// Suprime diagnósticos no esenciales en stderr.
+    #[arg(short, long)]
+    pub quiet: bool,
+    /// Compatibilidad con agentes sin terminal interactiva.
+    #[arg(long, hide = true)]
+    pub no_input: bool,
     /// Devuelve JSON compacto para agentes y scripts.
     #[arg(long)]
     pub json: bool,
@@ -65,9 +80,18 @@ pub struct ExecArgs {
     /// Muestra el esquema y las opciones del comando sin ejecutarlo.
     #[arg(long)]
     pub describe: bool,
-    /// Máximo de bytes de salida. Si se supera devuelve un aviso.
+    /// Máximo de bytes de salida. Si se supera devuelve un sobre truncado con size_hint.
     #[arg(long)]
     pub max_bytes: Option<usize>,
+    /// Omite el límite --max-bytes.
+    #[arg(long)]
+    pub full: bool,
+    /// Diagnóstico adicional en stderr (nunca en stdout).
+    #[arg(short, long)]
+    pub verbose: bool,
+    /// Suprime diagnósticos no esenciales en stderr.
+    #[arg(short, long)]
+    pub quiet: bool,
     /// Cantidad de elementos a mostrar cuando el resultado es una lista.
     #[arg(long)]
     pub page_size: Option<usize>,
@@ -127,9 +151,13 @@ pub(crate) fn resolve_tool<'a>(tools: &'a [Tool], reference: &str) -> Result<&'a
     if let Some(by_slug) = tools.iter().find(|t| slugify(t.name.as_ref()) == norm) {
         return Ok(by_slug);
     }
-    bail!(
-        "Herramienta desconocida '{reference}'. Usá `mercadolibre tools --search <texto>` para ver las disponibles."
+    Err(CliError::not_found(
+        "COMMAND_NOT_FOUND",
+        format!(
+            "Herramienta desconocida '{reference}'. Usá `mercadolibre tools --search <texto>` para ver las disponibles."
+        ),
     )
+    .into())
 }
 
 fn dump_json(value: &Value, pretty: bool) -> Result<String> {
@@ -268,42 +296,49 @@ fn parse_arguments(args: &ExecArgs, tool: &Tool) -> Result<JsonObject> {
     let mut map = JsonObject::new();
     if args.stdin {
         if std::io::stdin().is_terminal() {
-            bail!("Pasá JSON por una tubería para usar --stdin");
+            return Err(CliError::invalid("Pasá JSON por una tubería para usar --stdin").into());
         }
         let mut input = String::new();
         std::io::stdin()
             .take(16 * 1024 * 1024 + 1)
             .read_to_string(&mut input)?;
         if input.len() > 16 * 1024 * 1024 {
-            bail!("Entrada mayor a 16 MiB");
+            return Err(CliError::invalid("Entrada mayor a 16 MiB").into());
         }
         map = serde_json::from_str(input.trim_start_matches('\u{feff}'))
-            .context("--stdin requiere un objeto JSON")?;
+            .map_err(|e| CliError::invalid(format!("--stdin requiere un objeto JSON: {e}")))?;
     }
     if let Some(path) = &args.params_file {
-        let content = fs::read_to_string(path)
-            .with_context(|| format!("No se pudo leer {}", path.display()))?;
+        let content = fs::read_to_string(path).map_err(|e| {
+            CliError::invalid_code(
+                "PARAMS_FILE_ERROR",
+                format!("No se pudo leer {}: {e}", path.display()),
+            )
+        })?;
         let parsed: Value = serde_json::from_str(&content)
-            .with_context(|| format!("JSON inválido en {}", path.display()))?;
+            .map_err(|e| CliError::invalid(format!("JSON inválido en {}: {e}", path.display())))?;
         let obj = parsed
             .as_object()
-            .ok_or_else(|| anyhow!("--params-file debe contener un objeto JSON"))?;
+            .ok_or_else(|| CliError::invalid("--params-file debe contener un objeto JSON"))?;
         for (k, v) in obj {
             map.insert(k.clone(), v.clone());
         }
     }
     if let Some(raw) = &args.params {
-        let parsed: Value = serde_json::from_str(raw).context("JSON inválido en --params")?;
+        let parsed: Value = serde_json::from_str(raw)
+            .map_err(|e| CliError::invalid(format!("JSON inválido en --params: {e}")))?;
         let obj = parsed
             .as_object()
-            .ok_or_else(|| anyhow!("--params debe ser un objeto JSON"))?;
+            .ok_or_else(|| CliError::invalid("--params debe ser un objeto JSON"))?;
         for (k, v) in obj {
             map.insert(k.clone(), v.clone());
         }
     }
     for kv in &args.args {
         let Some((k, v)) = kv.split_once('=') else {
-            bail!("Formato inválido en --arg: se esperaba clave=valor");
+            return Err(
+                CliError::invalid("Formato inválido en --arg: se esperaba clave=valor").into(),
+            );
         };
         let value = if tool
             .input_schema
@@ -316,7 +351,9 @@ fn parse_arguments(args: &ExecArgs, tool: &Tool) -> Result<JsonObject> {
             serde_json::from_str::<Value>(v).unwrap_or_else(|_| Value::String(v.to_owned()))
         };
         if map.insert(k.to_owned(), value).is_some() {
-            bail!("Campo repetido: {k}");
+            return Err(
+                CliError::invalid_code("DUPLICATE_OPTION", format!("Campo repetido: {k}")).into(),
+            );
         }
     }
     if let Some(props) = tool
@@ -325,7 +362,10 @@ fn parse_arguments(args: &ExecArgs, tool: &Tool) -> Result<JsonObject> {
         .and_then(Value::as_object)
         && map.keys().any(|key| !props.contains_key(key))
     {
-        bail!("Campo desconocido. Consultá describe para ver los parámetros válidos.");
+        return Err(CliError::invalid(
+            "Campo desconocido. Consultá `mercadolibre schema` para ver los parámetros válidos.",
+        )
+        .into());
     }
     Ok(map)
 }
@@ -350,11 +390,21 @@ impl ToolsArgs {
                 }
             }
             let short: String = desc.chars().take(100).collect();
+            let destructive = tool
+                .annotations
+                .as_ref()
+                .and_then(|a| a.destructive_hint)
+                .unwrap_or(false);
             rows.push(json!({
                 "command": slug,
                 "tool": name,
                 "description": short,
+                "summary": short,
+                "destructive": destructive,
             }));
+        }
+        if self.verbose && !self.quiet {
+            eprintln!("[mercadolibre] listing {} commands", rows.len());
         }
         println!("{}", output::catalog(self, &rows)?);
         Ok(ExitCode::SUCCESS)
@@ -379,10 +429,16 @@ impl ExecArgs {
             return crate::commands::schema(tool);
         }
         let tool_name = tool.name.to_string();
+        let slug = slugify(&tool_name);
         let raw = parse_arguments(&self, tool)?;
-        let args = server.arguments(&tool_name, Some(raw))?;
+        let args = server.arguments(&tool_name, Some(raw)).map_err(|e| {
+            CliError::invalid(e.to_string()).with_hint(format!(
+                "Consultá `mercadolibre schema {slug}` para ver los parámetros."
+            ))
+        })?;
         let write = if tool_name == "meli_api_request" {
-            crate::client::checked_path(args["path"].as_str().unwrap_or_default())?;
+            crate::client::checked_path(args["path"].as_str().unwrap_or_default())
+                .map_err(|e| CliError::invalid_code("INVALID_PATH", e.to_string()))?;
             args["method"] != "GET"
         } else {
             !tool
@@ -392,16 +448,43 @@ impl ExecArgs {
                 .unwrap_or(false)
         };
         if self.dry_run {
+            let mut action = json!({
+                "op": "native",
+                "command": slug,
+                "tool": tool_name,
+                "requires_confirmation": write,
+            });
+            if tool_name == "meli_api_request" {
+                action["method"] = args["method"].clone();
+                action["path"] = args["path"].clone();
+            }
             println!(
                 "{}",
-                json!({"ok":true,"dry_run":true,"backend":"native","command":slugify(&tool_name),"tool":tool_name,"requires_confirmation":write,"fields":args.as_object().map(|m|m.keys().collect::<Vec<_>>())})
+                json!({
+                    "ok": true,
+                    "dry_run": true,
+                    "backend": "native",
+                    "command": slug,
+                    "tool": tool_name,
+                    "requires_confirmation": write,
+                    "fields": args.as_object().map(|m| m.keys().collect::<Vec<_>>()),
+                    "planned_actions": [action],
+                })
             );
             return Ok(ExitCode::SUCCESS);
         }
         if write && !self.confirm {
-            bail!(
-                "La operación requiere --confirm. Revisá la solicitud con --dry-run y confirmá con el vendedor."
-            );
+            return Err(CliError::invalid_code(
+                "CONFIRMATION_REQUIRED",
+                "La operación requiere --confirm. Revisá la solicitud con --dry-run y confirmá con el vendedor.",
+            )
+            .with_hint(format!(
+                "Simulá primero con `mercadolibre {slug} --dry-run` y agregá `--confirm` (o `--yes`) tras autorización."
+            ))
+            .into());
+        }
+        if self.verbose && !self.quiet {
+            eprintln!("[mercadolibre] executing '{slug}'");
         }
         let mut data = if tool_name == "meli_guia_imagen" {
             let bytes = crate::guidance::guide_image(args["numero"].as_i64().unwrap_or_default())?;
@@ -448,11 +531,25 @@ impl ExecArgs {
             return Ok(ExitCode::SUCCESS);
         }
 
-        if self.max_bytes.is_some_and(|n| rendered.len() > n) {
-            println!(
-                "{}",
-                json!({"truncated":true,"bytes":rendered.len(),"hint":"Usá --fields o aumentá --max-bytes"})
-            );
+        if let Some(max_bytes) = self.max_bytes
+            && !self.full
+            && rendered.len() > max_bytes
+        {
+            if self.format == Some(OutputFormat::Ndjson)
+                && let Some(items) = data.as_array()
+            {
+                println!("{}", output::truncate_ndjson(items, max_bytes));
+            } else if let Some(items) = data.as_array() {
+                println!(
+                    "{}",
+                    output::format_truncated_array(items, max_bytes, rendered.len())
+                );
+            } else {
+                println!(
+                    "{}",
+                    output::truncate_object_notice(max_bytes, rendered.len())
+                );
+            }
             return Ok(ExitCode::SUCCESS);
         }
         let char_len = rendered.chars().count();
