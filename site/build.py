@@ -5,8 +5,8 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 out = root / "docs"
-base = 'https://fedeclavero.github.io/mercadolibre-mcp/'
-repo = 'https://github.com/fedeclavero/mercadolibre-mcp'
+base = 'https://fedeclavero.github.io/mercadolibre-cli/'
+repo = 'https://github.com/fedeclavero/mercadolibre-cli'
 release = repo + '/releases/latest'
 guide = repo + '/blob/main/docs/AGENT_INSTALL.md'
 version = next(line.split('"')[1] for line in (root/'Cargo.toml').read_text().splitlines() if line.startswith('version ='))
@@ -76,7 +76,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
     source_code = {
         '@type':'SoftwareSourceCode',
         '@id':base+'#source',
-        'name':'fedeclavero/mercadolibre-mcp',
+        'name':'fedeclavero/mercadolibre-cli',
         'description':'Código fuente en Rust de Mercado Libre CLI y servidor MCP opcional para vendedores y agentes de IA.',
         'codeRepository':repo,
         'programmingLanguage':'Rust',

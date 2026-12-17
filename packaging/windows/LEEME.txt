@@ -6,7 +6,7 @@ Extraé el ZIP completo en una carpeta estable. Abrí PowerShell en esa carpeta.
   .\mercadolibre.exe shipment-history --shipment-id 123 --dry-run
 
 Tu agente puede ejecutar el archivo directamente. Para consultar tu cuenta
-seguí https://fedeclavero.github.io/mercadolibre-mcp/windows/
+seguí https://fedeclavero.github.io/mercadolibre-cli/windows/
 Si ya tenías el MCP, comprobá doctor --offline --json antes de autorizar otra vez.
 Instalar.cmd es opcional. Usalo solo para registrar un cliente MCP.
 La CLI funciona sin servidores ni programas adicionales. Proyecto independiente de Mercado Libre.

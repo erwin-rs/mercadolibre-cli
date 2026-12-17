@@ -1,14 +1,14 @@
 # Mercado Libre CLI para agentes de IA
 
-[![Mercado Libre CLI. Consultá stock, ventas y envíos con tu agente de IA.](docs/assets/portada.png)](https://fedeclavero.github.io/mercadolibre-mcp/)
+[![Mercado Libre CLI. Consultá stock, ventas y envíos con tu agente de IA.](docs/assets/portada.png)](https://fedeclavero.github.io/mercadolibre-cli/)
 
 ¿Vendés en Mercado Libre? Copiá este pedido y pegalo en tu agente de IA. Necesita poder descargar archivos y ejecutar comandos en tu computadora.
 
-> Conectá mi cuenta de Mercado Libre siguiendo https://github.com/fedeclavero/mercadolibre-mcp/blob/main/docs/AGENT_INSTALL.md. Usá el comando mercadolibre. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.
+> Conectá mi cuenta de Mercado Libre siguiendo https://github.com/fedeclavero/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md. Usá el comando mercadolibre. Verificá la descarga y aprovechá mi conexión si ya existe. Guiame para autorizar mi cuenta si hace falta. Mostrame qué publicaciones tienen menos de tres unidades. No cambies nada.
 
 El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la primera vez, te guía para crear una aplicación y autorizarla en Mercado Libre. La CLI funciona con un único ejecutable en Windows 11, macOS y Linux. No necesitás instalar Rust, Node.js, Git, Python ni un servidor MCP.
 
-[Cómo empezar](https://fedeclavero.github.io/mercadolibre-mcp/windows/) · [Seis ejemplos para copiar](https://fedeclavero.github.io/mercadolibre-mcp/ejemplos/) · [Permisos y privacidad](https://fedeclavero.github.io/mercadolibre-mcp/permisos/) · [English](docs/README-en.md)
+[Cómo empezar](https://fedeclavero.github.io/mercadolibre-cli/windows/) · [Seis ejemplos para copiar](https://fedeclavero.github.io/mercadolibre-cli/ejemplos/) · [Permisos y privacidad](https://fedeclavero.github.io/mercadolibre-cli/permisos/) · [English](docs/README-en.md)
 
 ## Qué podés pedirle a tu IA
 
@@ -31,9 +31,9 @@ mercadolibre shipment-history --shipment-id 123 --dry-run
 mercadolibre find-tool --query stock
 ```
 
-[Descargas y SHA-256](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest) · [Buscador de comandos](https://fedeclavero.github.io/mercadolibre-mcp/comandos/) · [Contrato JSON](docs/commands.json) · [Rutas y fuentes](https://fedeclavero.github.io/mercadolibre-mcp/api/) · [Automatizaciones](docs/AUTOMATIZACIONES.md)
+[Descargas y SHA-256](https://github.com/fedeclavero/mercadolibre-cli/releases/latest) · [Buscador de comandos](https://fedeclavero.github.io/mercadolibre-cli/comandos/) · [Contrato JSON](docs/commands.json) · [Rutas y fuentes](https://fedeclavero.github.io/mercadolibre-cli/api/) · [Automatizaciones](docs/AUTOMATIZACIONES.md)
 
-En Windows 11 x64 el agente puede descargar [un único ejecutable](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/mercadolibre.exe) y verificarlo con [SHA256SUMS.txt](https://github.com/fedeclavero/mercadolibre-mcp/releases/latest/download/SHA256SUMS.txt). En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
+En Windows 11 x64 el agente puede descargar [un único ejecutable](https://github.com/fedeclavero/mercadolibre-cli/releases/latest/download/mercadolibre.exe) y verificarlo con [SHA256SUMS.txt](https://github.com/fedeclavero/mercadolibre-cli/releases/latest/download/SHA256SUMS.txt). En Windows 11 ARM64 se usa emulación x64. Hay archivos para macOS Intel y Apple Silicon y Linux x86-64. Si usabas `mercadolibre-mcp`, sigue disponible el transporte `serve` y se conservan los nombres `meli_*`, la configuración, los tokens y las reglas locales.
 
 ## Si ya usabas MCP o la CLI 0.4
 
@@ -57,6 +57,6 @@ python3 site/check.py
 python3 site/verify_cli.py target/release/mercadolibre
 ```
 
-Las pruebas usan datos simulados. El sitio estático se genera desde el mismo contrato de operaciones. El flujo de [integración continua](https://github.com/fedeclavero/mercadolibre-mcp/actions/workflows/ci.yml) prueba los binarios y el ZIP de Windows. Ver [contribuciones](CONTRIBUTING.md) y [cambios](CHANGELOG.md).
+Las pruebas usan datos simulados. El sitio estático se genera desde el mismo contrato de operaciones. El flujo de [integración continua](https://github.com/fedeclavero/mercadolibre-cli/actions/workflows/ci.yml) prueba los binarios y el ZIP de Windows. Ver [contribuciones](CONTRIBUTING.md) y [cambios](CHANGELOG.md).
 
 Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). El mapa de opciones y el contrato Agent-First siguen [Cli-craft 0.3](https://github.com/fedeclavero/Cli-craft). Las funciones de formato adaptadas de ese proyecto conservan su [licencia Apache 2.0](LICENSE-Cli-craft).

@@ -40,4 +40,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://fedeclavero.github.io/mercadolibre-mcp/sitemap.xml
+Sitemap: https://fedeclavero.github.io/mercadolibre-cli/sitemap.xml
