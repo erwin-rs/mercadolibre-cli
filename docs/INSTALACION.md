@@ -1,6 +1,6 @@
 # Conectar Mercado Libre con tu IA
 
-Copiá el [pedido para tu agente](https://fedeclavero.github.io/mercadolibre-cli/windows/). Tu agente verifica la descarga, comprueba si ya tenés una conexión y te guía si necesitás autorizarla. Las instrucciones técnicas para cualquier agente con terminal están en [AGENT_INSTALL.md](AGENT_INSTALL.md). Para la CLI alcanza con el binario verificado.
+Copiá el [pedido para tu agente](https://erwin-rs.github.io/mercadolibre-cli/windows/). Tu agente verifica la descarga, comprueba si ya tenés una conexión y te guía si necesitás autorizarla. Las instrucciones técnicas para cualquier agente con terminal están en [AGENT_INSTALL.md](AGENT_INSTALL.md). Para la CLI alcanza con el binario verificado.
 
 ## Registro opcional de un cliente MCP
 
@@ -9,7 +9,7 @@ Los pasos siguientes solo se aplican si también querés un servidor MCP.
 ## Windows 11
 
 1. Instalá el cliente que vas a usar (**Claude Code**, **ChatGPT para Windows con Codex** o **Antigravity**). Abrilo, iniciá sesión y cerralo por completo. [Claude Code para Windows](https://code.claude.com/docs/en/setup#set-up-on-windows) · [ChatGPT para Windows con Codex](https://learn.chatgpt.com/docs/windows/windows-app)
-2. Bajá `mercadolibre-mcp-windows-x86_64.zip` y en el Explorador elegí **Extraer todo**. Dentro de la carpeta extraída, abrí **Instalar.cmd**. El asistente guarda el MCP en `%LOCALAPPDATA%\Programs\mercadolibre-mcp` y funciona en un Windows 11 limpio sin Python, Node, Git, Rust, Visual C++ ni permisos de administrador. [Descargas](https://github.com/fedeclavero/mercadolibre-cli/releases/latest)
+2. Bajá `mercadolibre-mcp-windows-x86_64.zip` y en el Explorador elegí **Extraer todo**. Dentro de la carpeta extraída, abrí **Instalar.cmd**. El asistente guarda el MCP en `%LOCALAPPDATA%\Programs\mercadolibre-mcp` y funciona en un Windows 11 limpio sin Python, Node, Git, Rust, Visual C++ ni permisos de administrador. [Descargas](https://github.com/erwin-rs/mercadolibre-cli/releases/latest)
 3. Elegí **Claude Code**, **Codex en la app de ChatGPT**, **Antigravity** o **Todos**. Seguí la guía del DevCenter, habilitá todos los permisos funcionales de Mercado Libre (lectura y escritura) y autorizá la conexión en el navegador.
 4. Volvé a abrir tu cliente y pedile «Conectate a Mercado Libre y ejecutá `meli_status`». En Codex también podés ver la conexión con `/mcp`, y en Antigravity desde *Settings → Installed MCP Servers*.
 
@@ -17,7 +17,7 @@ El ZIP trae el servidor autónomo. Iniciá sesión por separado en el cliente de
 
 ## Linux y macOS
 
-Descargá el archivo correspondiente, extraé el binario, guardalo en una ubicación estable como `~/.local/bin` y ejecutá `mercadolibre onboard`. Si la carpeta está fuera del `PATH`, usá la ruta completa. [Descargas](https://github.com/fedeclavero/mercadolibre-cli/releases/latest)
+Descargá el archivo correspondiente, extraé el binario, guardalo en una ubicación estable como `~/.local/bin` y ejecutá `mercadolibre onboard`. Si la carpeta está fuera del `PATH`, usá la ruta completa. [Descargas](https://github.com/erwin-rs/mercadolibre-cli/releases/latest)
 
 | Equipo | Archivo |
 | --- | --- |

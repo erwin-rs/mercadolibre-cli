@@ -1,6 +1,6 @@
 # Mercado Libre CLI
 
-> Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante 75 comandos tipados, 15 plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (fedeclavero) bajo licencia MIT.
+> Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante 75 comandos tipados, 15 plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (erwin-rs) bajo licencia MIT.
 
 La versión 0.5.1 se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
 
@@ -8,27 +8,27 @@ La versión 0.5.1 se distribuye como un único ejecutable autónomo para Windows
 
 Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` 0.5.1 con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
 
-- [Guía de instalación y verificación para agentes](https://github.com/fedeclavero/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md): Instrucciones paso a paso para descargar, verificar SHA-256, configurar OAuth y validar la CLI.
-- [Skill operativa (SKILL.md)](https://github.com/fedeclavero/mercadolibre-cli/blob/main/SKILL.md): Reglas y flujo recomendado para agentes que operan con `mercadolibre`.
-- [Catálogo de comandos y esquemas JSON](https://fedeclavero.github.io/mercadolibre-cli/commands.json): Definición completa de los 75 comandos, flags, esquemas de entrada y anotaciones de solo lectura/escritura.
-- [Consultas adicionales mediante api-request](https://fedeclavero.github.io/mercadolibre-cli/requests.json): 15 plantillas GET listas para pasar por `--stdin` a `mercadolibre api-request`.
-- [Repositorio y código fuente en Rust](https://github.com/fedeclavero/mercadolibre-cli): Código fuente, pruebas, CI y documentación técnica en GitHub.
-- [Ejecutables y sumas SHA-256](https://github.com/fedeclavero/mercadolibre-cli/releases/latest): Descargas precompiladas para Windows 11, macOS y Linux con `SHA256SUMS.txt`.
-- [Política de seguridad](https://github.com/fedeclavero/mercadolibre-cli/blob/main/SECURITY.md): Alcance de permisos locales, manejo de tokens y reporte de vulnerabilidades.
+- [Guía de instalación y verificación para agentes](https://github.com/erwin-rs/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md): Instrucciones paso a paso para descargar, verificar SHA-256, configurar OAuth y validar la CLI.
+- [Skill operativa (SKILL.md)](https://github.com/erwin-rs/mercadolibre-cli/blob/main/SKILL.md): Reglas y flujo recomendado para agentes que operan con `mercadolibre`.
+- [Catálogo de comandos y esquemas JSON](https://erwin-rs.github.io/mercadolibre-cli/commands.json): Definición completa de los 75 comandos, flags, esquemas de entrada y anotaciones de solo lectura/escritura.
+- [Consultas adicionales mediante api-request](https://erwin-rs.github.io/mercadolibre-cli/requests.json): 15 plantillas GET listas para pasar por `--stdin` a `mercadolibre api-request`.
+- [Repositorio y código fuente en Rust](https://github.com/erwin-rs/mercadolibre-cli): Código fuente, pruebas, CI y documentación técnica en GitHub.
+- [Ejecutables y sumas SHA-256](https://github.com/erwin-rs/mercadolibre-cli/releases/latest): Descargas precompiladas para Windows 11, macOS y Linux con `SHA256SUMS.txt`.
+- [Política de seguridad](https://github.com/erwin-rs/mercadolibre-cli/blob/main/SECURITY.md): Alcance de permisos locales, manejo de tokens y reporte de vulnerabilidades.
 
 ## Guías para vendedores
 
-- [Tu tienda de Mercado Libre, en una charla.](https://fedeclavero.github.io/mercadolibre-cli/): Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con un solo ejecutable.
-- [Conectá Mercado Libre a tu IA](https://fedeclavero.github.io/mercadolibre-cli/windows/): Copiá el pedido para tu agente local. Conocé qué hace la IA en Windows, cuándo interviene el titular y cómo conservar una conexión anterior.
-- [Seis pedidos para tu día de ventas](https://fedeclavero.github.io/mercadolibre-cli/ejemplos/): Usá ejemplos listos para consultar stock, envíos y reclamos, preparar respuestas y evaluar promociones con tu agente de IA de Mercado Libre.
-- [Qué acceso le das a tu agente](https://fedeclavero.github.io/mercadolibre-cli/permisos/): Qué datos puede leer el agente, cuándo hace falta autorización y qué controles tiene Mercado Libre CLI para publicaciones, mensajes y promociones.
-- [Los 75 comandos de Mercado Libre CLI](https://fedeclavero.github.io/mercadolibre-cli/comandos/): Buscá comandos de Mercado Libre por tarea, nombre o parámetro. Consultá los campos obligatorios y la equivalencia con las herramientas MCP de Mercado Libre.
-- [Qué cubre la API para vendedores](https://fedeclavero.github.io/mercadolibre-cli/api/): Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.
+- [Tu tienda de Mercado Libre, en una charla.](https://erwin-rs.github.io/mercadolibre-cli/): Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con un solo ejecutable.
+- [Conectá Mercado Libre a tu IA](https://erwin-rs.github.io/mercadolibre-cli/windows/): Copiá el pedido para tu agente local. Conocé qué hace la IA en Windows, cuándo interviene el titular y cómo conservar una conexión anterior.
+- [Seis pedidos para tu día de ventas](https://erwin-rs.github.io/mercadolibre-cli/ejemplos/): Usá ejemplos listos para consultar stock, envíos y reclamos, preparar respuestas y evaluar promociones con tu agente de IA de Mercado Libre.
+- [Qué acceso le das a tu agente](https://erwin-rs.github.io/mercadolibre-cli/permisos/): Qué datos puede leer el agente, cuándo hace falta autorización y qué controles tiene Mercado Libre CLI para publicaciones, mensajes y promociones.
+- [Los 75 comandos de Mercado Libre CLI](https://erwin-rs.github.io/mercadolibre-cli/comandos/): Buscá comandos de Mercado Libre por tarea, nombre o parámetro. Consultá los campos obligatorios y la equivalencia con las herramientas MCP de Mercado Libre.
+- [Qué cubre la API para vendedores](https://erwin-rs.github.io/mercadolibre-cli/api/): Consultá qué integra la CLI de Mercado Libre, las rutas de envíos, precios, publicidad y reclamos, y los límites de acceso por país y cuenta.
 
 ## Datos clave
 
-- Versión actual: 0.5.1 (actualizado 2026-12-17)
+- Versión actual: 0.5.1 (actualizado 2026-12-18)
 - Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: 75 comandos directos (26 rutas dedicadas documentadas) + 15 plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`
-- Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/fedeclavero`)
+- Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/erwin-rs`)

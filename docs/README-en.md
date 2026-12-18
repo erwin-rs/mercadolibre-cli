@@ -2,9 +2,9 @@
 
 A standalone seller CLI. Run `mercadolibre` directly without a server or a generator. Ask an agent that can run commands on your computer to check listings, inventory, orders, shipping delays, buyer questions or promotions. The project is independent of Mercado Libre.
 
-> Follow https://github.com/fedeclavero/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md to connect Mercado Libre on this computer. Verify the release checksum. Reuse my existing connection if present. Walk me through authorization if needed. Show me active listings with fewer than three units. Make no changes.
+> Follow https://github.com/erwin-rs/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md to connect Mercado Libre on this computer. Verify the release checksum. Reuse my existing connection if present. Walk me through authorization if needed. Show me active listings with fewer than three units. Make no changes.
 
-The [release](https://github.com/fedeclavero/mercadolibre-cli/releases/latest) includes compiled binaries for Windows 11 x64, macOS on Apple Silicon and Intel, and Linux x86-64. An agent can invoke the Windows executable directly. Rust and a separate Cli-craft installation are unnecessary.
+The [release](https://github.com/erwin-rs/mercadolibre-cli/releases/latest) includes compiled binaries for Windows 11 x64, macOS on Apple Silicon and Intel, and Linux x86-64. An agent can invoke the Windows executable directly. Rust and a separate Cli-craft installation are unnecessary.
 
 ## Agent workflow
 

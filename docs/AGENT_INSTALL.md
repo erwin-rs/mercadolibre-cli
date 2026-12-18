@@ -4,11 +4,11 @@ Ejecutá los pasos técnicos en el equipo del vendedor. Hablale en su idioma. Ex
 
 ## 1. Preparar la CLI
 
-Buscá `mercadolibre`, `mercadolibre-mcp`, `cli-craft-mercadolibre` y `mercadolibre-tools`. Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá al usuario que puede actualizar a la CLI autónoma conservando su autorización. Verificá la versión con `--version` y el soporte de opciones con `schema shipment-history`. Si falta o hay que actualizarla, consultá [la última versión estable](https://github.com/fedeclavero/mercadolibre-cli/releases/latest) y fijá el mismo tag para el archivo y `SHA256SUMS.txt`. Este flujo necesita la versión 0.5.0 o posterior.
+Buscá `mercadolibre`, `mercadolibre-mcp`, `cli-craft-mercadolibre` y `mercadolibre-tools`. Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá al usuario que puede actualizar a la CLI autónoma conservando su autorización. Verificá la versión con `--version` y el soporte de opciones con `schema shipment-history`. Si falta o hay que actualizarla, consultá [la última versión estable](https://github.com/erwin-rs/mercadolibre-cli/releases/latest) y fijá el mismo tag para el archivo y `SHA256SUMS.txt`. Este flujo necesita la versión 0.5.0 o posterior.
 
 | Equipo | Archivo | Binario |
 | --- | --- | --- |
-| Windows 11 x64 o ARM64 con emulación x64 | [mercadolibre.exe](https://github.com/fedeclavero/mercadolibre-cli/releases/latest/download/mercadolibre.exe) | `mercadolibre.exe` |
+| Windows 11 x64 o ARM64 con emulación x64 | [mercadolibre.exe](https://github.com/erwin-rs/mercadolibre-cli/releases/latest/download/mercadolibre.exe) | `mercadolibre.exe` |
 | Mac Apple Silicon | `mercadolibre-mcp-macos-arm64.tar.gz` | `mercadolibre` |
 | Mac Intel | `mercadolibre-mcp-macos-x86_64.tar.gz` | `mercadolibre` |
 | Linux x86-64 | `mercadolibre-mcp-linux-x86_64.tar.gz` | `mercadolibre` |

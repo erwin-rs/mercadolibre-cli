@@ -5,7 +5,7 @@ description: Consultar y administrar publicaciones, stock, pedidos, envíos, pre
 
 # Mercado Libre para agentes
 
-Si detectás el MCP anterior o una CLI anterior a 0.5, avisá que existe una versión autónoma con comandos directos. Para instalar o actualizar, seguí la [guía de conexión](https://github.com/fedeclavero/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md). Conservá la configuración del cliente MCP, la carpeta de estado y la autorización. No hace falta registrar un servidor para usar la CLI. Nunca solicites secretos por chat.
+Si detectás el MCP anterior o una CLI anterior a 0.5, avisá que existe una versión autónoma con comandos directos. Para instalar o actualizar, seguí la [guía de conexión](https://github.com/erwin-rs/mercadolibre-cli/blob/main/docs/AGENT_INSTALL.md). Conservá la configuración del cliente MCP, la carpeta de estado y la autorización. No hace falta registrar un servidor para usar la CLI. Nunca solicites secretos por chat.
 
 1. Descubrí comandos con `mercadolibre schema` (admite `--search`, `--limit`, `--fields`, `--format json|ndjson|toon|plain`, `--max-bytes`) o `mercadolibre find-tool --query stock`. Consultá `mercadolibre schema shipment-history` o `mercadolibre shipment-history --help` para ver los parámetros. Los errores salen en formato RFC 9457 JSON por `stderr` con códigos de salida semánticos (`0`–`6`).
 2. Simulá con `mercadolibre shipment-history --shipment-id 123 --dry-run`. Para objetos complejos, usá `--stdin` con JSON en lugar de opciones individuales. La simulación valida la entrada localmente.

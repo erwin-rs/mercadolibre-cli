@@ -5,12 +5,12 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 out = root / "docs"
-base = 'https://fedeclavero.github.io/mercadolibre-cli/'
-repo = 'https://github.com/fedeclavero/mercadolibre-cli'
+base = 'https://erwin-rs.github.io/mercadolibre-cli/'
+repo = 'https://github.com/erwin-rs/mercadolibre-cli'
 release = repo + '/releases/latest'
 guide = repo + '/blob/main/docs/AGENT_INSTALL.md'
 version = next(line.split('"')[1] for line in (root/'Cargo.toml').read_text().splitlines() if line.startswith('version ='))
-last_modified = '2026-12-17'
+last_modified = '2026-12-18'
 gsc_verification = 'FZ6enzT8oNGCCgymcxSn_qCk7VdGEpz_7Z4Rwbl0lz4'
 og_image_alt = 'Mercado Libre CLI para agentes de IA: consultá stock, ventas, envíos y preguntas desde un único ejecutable.'
 tools = json.loads((root/'src/data/mcp_contract.json').read_text())['tools']
@@ -42,9 +42,9 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
         '@type':'Person',
         '@id':base+'#author',
         'name':'Federico Clavero',
-        'alternateName':'fedeclavero',
-        'url':'https://github.com/fedeclavero',
-        'sameAs':['https://github.com/fedeclavero'],
+        'alternateName':'erwin-rs',
+        'url':'https://github.com/erwin-rs',
+        'sameAs':['https://github.com/erwin-rs'],
     }
     app = {
         '@type':'SoftwareApplication',
@@ -76,7 +76,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
     source_code = {
         '@type':'SoftwareSourceCode',
         '@id':base+'#source',
-        'name':'fedeclavero/mercadolibre-cli',
+        'name':'erwin-rs/mercadolibre-cli',
         'description':'Código fuente en Rust de Mercado Libre CLI y servidor MCP opcional para vendedores y agentes de IA.',
         'codeRepository':repo,
         'programmingLanguage':'Rust',
@@ -141,7 +141,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
 </head><body>
 <header><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><nav aria-label="Principal">{links}<a class="repo" href="{repo}">GitHub ↗</a></nav></div></header>
 <main>{contents}</main>
-<footer><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><a href="{rel}permisos/">Permisos y privacidad</a><a href="{rel}api/">Cobertura de la API</a><a href="{guide}">Guía para agentes</a><a href="{release}">Versión {version}</a><small>Proyecto independiente de Federico Clavero (fedeclavero). Sin afiliación con Mercado Libre. Código abierto bajo licencia MIT.</small></div></footer>
+<footer><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><a href="{rel}permisos/">Permisos y privacidad</a><a href="{rel}api/">Cobertura de la API</a><a href="{guide}">Guía para agentes</a><a href="{release}">Versión {version}</a><small>Proyecto independiente de Federico Clavero (erwin-rs). Sin afiliación con Mercado Libre. Código abierto bajo licencia MIT.</small></div></footer>
 </body></html>'''
     (directory/'index.html').write_text(html)
 
@@ -349,7 +349,7 @@ robots_txt='\n\n'.join(f'User-agent: {bot}\nAllow: /' for bot in ai_bots)+f'\n\n
 (out/'robots.txt').write_text(robots_txt)
 llms=f"""# Mercado Libre CLI
 
-> Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante {total} comandos tipados, {len(extra_templates)} plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (fedeclavero) bajo licencia MIT.
+> Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante {total} comandos tipados, {len(extra_templates)} plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (erwin-rs) bajo licencia MIT.
 
 La versión {version} se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
 
@@ -374,7 +374,7 @@ Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está di
 - Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: {total} comandos directos ({len(routes)} rutas dedicadas documentadas) + {len(extra_templates)} plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`
-- Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/fedeclavero`)
+- Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/erwin-rs`)
 """
 for parent in [root,out]:
     (parent/'llms.txt').write_text(llms)

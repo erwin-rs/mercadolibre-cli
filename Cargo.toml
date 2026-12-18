@@ -6,7 +6,7 @@ edition = "2024"
 rust-version = "1.89"
 description = "CLI de Mercado Libre para agentes y vendedores, con comandos nativos y MCP opcional"
 license = "MIT"
-repository = "https://github.com/fedeclavero/mercadolibre-cli"
+repository = "https://github.com/erwin-rs/mercadolibre-cli"
 include = [
     "/src/*.rs",
     "/src/data/*.json",

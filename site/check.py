@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urljoin,urlsplit
 
 docs=Path(__file__).resolve().parents[1]/'docs'
-base='https://fedeclavero.github.io/mercadolibre-cli/'
+base='https://erwin-rs.github.io/mercadolibre-cli/'
 pages={}
 titles=set()
 descriptions=set()
