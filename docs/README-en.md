@@ -19,4 +19,6 @@ ML doctor --offline --json
 
 A dry run validates the input locally. Real calls require the seller's OAuth authorization. Writes through direct commands or `call` require `--confirm` (alias `--yes`). Show the seller a preview and wait for approval. Never put secrets in chat. Local tokens, settings and business rules are stored unencrypted in the user's state directory. Limit access and avoid sharing buyer data with the agent unnecessarily.
 
+Starting with 0.5.3, a write needs at least 64 bytes if you set `--max-bytes`. If you receive `OUTPUT_AFTER_SUCCESS` or a truncated response with `backend_succeeded: true`, the write succeeded. Do not retry it. Verify the change with a read-only query.
+
 Existing MCP clients can keep using `serve` and the same `meli_*` tools. Preserve the state directory when upgrading. Run `install` only for optional MCP registration.

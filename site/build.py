@@ -366,6 +366,8 @@ La versión {version} se distribuye como un único ejecutable autónomo para Win
 
 Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` {version} con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
 
+Si recibís `OUTPUT_AFTER_SUCCESS` o `backend_succeeded: true`, la escritura ya se completó. No la repitas. Verificá el resultado con una lectura.
+
 - [Guía de instalación y verificación para agentes]({guide}): Instrucciones paso a paso para descargar, verificar SHA-256, configurar OAuth y validar la CLI.
 - [Skill operativa (SKILL.md)]({repo}/blob/main/SKILL.md): Reglas y flujo recomendado para agentes que operan con `mercadolibre`.
 - [Catálogo de comandos y esquemas JSON]({base}commands.json): Definición completa de los {total} comandos, flags, esquemas de entrada y anotaciones de solo lectura/escritura.

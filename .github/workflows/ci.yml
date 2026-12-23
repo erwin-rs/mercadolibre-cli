@@ -17,8 +17,6 @@ jobs:
         include:
           - os: ubuntu-22.04
             platform: linux-x86_64
-          - os: macos-15
-            platform: macos-arm64
           - os: macos-15-intel
             platform: macos-x86_64
           - os: windows-2022
@@ -93,6 +91,23 @@ jobs:
           path: |
             mercadolibre-mcp-*.tar.gz
             mercadolibre-mcp-*.zip
+          if-no-files-found: error
+      - name: Cross-compile and package macOS ARM64
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          rustup target add --toolchain stable aarch64-apple-darwin
+          cargo +stable clippy --locked --all-targets --target aarch64-apple-darwin -- -D warnings
+          cargo +stable test --locked --all-targets --target aarch64-apple-darwin --no-run
+          cargo +stable build --locked --release --target aarch64-apple-darwin
+          cp target/aarch64-apple-darwin/release/mercadolibre package/
+          test "$(lipo -archs package/mercadolibre)" = arm64
+          tar -czf mercadolibre-mcp-macos-arm64.tar.gz -C package mercadolibre mercadolibre-mcp cli-craft-mercadolibre mercadolibre-tools SKILL.md LICENSE LICENSE-Cli-craft
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'macOS'
+        with:
+          name: mercadolibre-mcp-macos-arm64
+          path: mercadolibre-mcp-macos-arm64.tar.gz
           if-no-files-found: error
 
   windows-11:

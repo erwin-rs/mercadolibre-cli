@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3
+
+- Si Mercado Libre completó una escritura y falla la salida, la CLI devuelve `OUTPUT_AFTER_SUCCESS` con código de salida `1`. Tanto el error como el comprobante de una respuesta truncada incluyen `backend_succeeded: true` y `retryable: false`. Verificá el resultado con una lectura y evitá repetir el cambio.
+- Antes de ejecutar una escritura, la CLI rechaza un `--fields` vacío o un límite de `--max-bytes` inferior a 64. Para lecturas y simulaciones, el mínimo sigue siendo 19 bytes.
+- CI ejecuta las pruebas de macOS en Intel y compila el ejecutable y las pruebas de Apple Silicon desde ese equipo. Verifica la arquitectura ARM64 antes de empaquetar el ejecutable.
+
 ## 0.5.2
 
 - Actualizado el contrato de presupuesto de salida a **Cli-craft 0.4**:
