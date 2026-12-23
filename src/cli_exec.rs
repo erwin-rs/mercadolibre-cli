@@ -63,6 +63,7 @@ pub struct DescribeArgs {
 }
 
 #[derive(Args)]
+#[cfg_attr(test, derive(Default))]
 pub struct ExecArgs {
     /// Valida los argumentos sin consultar la cuenta ni guardar cambios.
     #[arg(long, conflicts_with = "confirm")]
@@ -80,7 +81,7 @@ pub struct ExecArgs {
     /// Muestra el esquema y las opciones del comando sin ejecutarlo.
     #[arg(long)]
     pub describe: bool,
-    /// Máximo de bytes de salida. Si se supera devuelve un sobre truncado con size_hint.
+    /// Máximo de bytes de salida (mínimo 64 en escrituras y 19 en lecturas o simulaciones).
     #[arg(long)]
     pub max_bytes: Option<usize>,
     /// Omite el límite --max-bytes.
@@ -203,27 +204,52 @@ fn project_object(item: &Map<String, Value>, fields: &[&str]) -> Value {
     Value::Object(out)
 }
 
-fn project_fields(data: &Value, fields_csv: &str) -> Value {
+fn project_fields(data: &Value, fields_csv: &str, strict: bool) -> Result<Value> {
     let fields: Vec<&str> = fields_csv
         .split(',')
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .collect();
     if fields.is_empty() {
-        return data.clone();
+        return Ok(data.clone());
     }
+    let projected = project(data, &fields);
+    if strict && !projected.as_array().is_some_and(Vec::is_empty) {
+        for field in fields {
+            let in_list = |v: &Value| {
+                v.as_array()
+                    .is_some_and(|items| items.iter().any(|row| row.get(field).is_some()))
+            };
+            if projected.get(field).is_none()
+                && !in_list(&projected)
+                && !projected
+                    .as_object()
+                    .is_some_and(|obj| obj.values().any(in_list))
+            {
+                return Err(CliError::invalid_code(
+                    "INVALID_FIELD_MASK",
+                    "Campo desconocido en --fields.",
+                )
+                .into());
+            }
+        }
+    }
+    Ok(projected)
+}
+
+fn project(data: &Value, fields: &[&str]) -> Value {
     match data {
         Value::Array(items) => Value::Array(
             items
                 .iter()
                 .map(|el| match el {
-                    Value::Object(map) => project_object(map, &fields),
+                    Value::Object(map) => project_object(map, fields),
                     other => other.clone(),
                 })
                 .collect(),
         ),
         Value::Object(map) => {
-            let direct = project_object(map, &fields);
+            let direct = project_object(map, fields);
             if direct.as_object().is_some_and(|m| !m.is_empty()) {
                 return direct;
             }
@@ -236,7 +262,7 @@ fn project_fields(data: &Value, fields_csv: &str) -> Value {
                     let projected: Vec<Value> = list
                         .iter()
                         .map(|el| match el {
-                            Value::Object(m) => project_object(m, &fields),
+                            Value::Object(m) => project_object(m, fields),
                             other => other.clone(),
                         })
                         .collect();
@@ -489,10 +515,29 @@ impl ExecArgs {
             ))
             .into());
         }
+        if write && limit.is_some_and(|n| n < 64) {
+            return Err(CliError::invalid_code(
+                "OUTPUT_BUDGET_TOO_SMALL",
+                "Usá al menos 64 bytes para el comprobante de la escritura.",
+            )
+            .into());
+        }
+        if write
+            && self
+                .fields
+                .as_deref()
+                .is_some_and(|s| s.split(',').all(|f| f.trim().is_empty()))
+        {
+            return Err(CliError::invalid_code(
+                "INVALID_FIELD_MASK",
+                "Indicá un campo en --fields.",
+            )
+            .into());
+        }
         if self.verbose && !self.quiet {
             eprintln!("[mercadolibre] executing '{slug}'");
         }
-        let mut data = if tool_name == "meli_guia_imagen" {
+        let data = if tool_name == "meli_guia_imagen" {
             let bytes = crate::guidance::guide_image(args["numero"].as_i64().unwrap_or_default())?;
             let path = save_temp("images", ".png", bytes)?;
             let mut img =
@@ -504,13 +549,51 @@ impl ExecArgs {
         } else {
             server.execute(&tool_name, &args).await?
         };
+        self.write_result(data, write, std::io::stdout().lock())
+    }
+
+    fn write_result(
+        &self,
+        mut data: Value,
+        write: bool,
+        mut writer: impl Write,
+    ) -> Result<ExitCode> {
         let failed = data["ok"] == false || data["complete"] == false;
+        let receipt = (write && !failed).then(|| output::receipt(&data));
         if self.envelope {
             data = json!({"ok":!failed,"result":{"isError":failed,"data":data}});
         }
+        self.render_result(data, failed, receipt.as_ref())
+            .and_then(|rendered| {
+                writeln!(writer, "{rendered}")?;
+                writer.flush()?;
+                Ok(if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS })
+            })
+            .map_err(|error| {
+                let Some(mut receipt) = receipt else {
+                    return error;
+                };
+                receipt["cause"] = json!(error.downcast_ref::<CliError>()
+                    .map_or("OPERATIONAL_ERROR", |e| e.code.as_str()));
+                let mut report = CliError::new(
+                    1, "OUTPUT_AFTER_SUCCESS", "operational",
+                    "Mercado Libre completó la operación, pero falló la salida.",
+                ).with_hint("No repitas la operación. Verificá el resultado con una consulta de solo lectura.");
+                report.details = Some(receipt);
+                report.next_actions.clear();
+                report.into()
+            })
+    }
+
+    fn render_result(
+        &self,
+        mut data: Value,
+        failed: bool,
+        receipt: Option<&Value>,
+    ) -> Result<String> {
+        let limit = self.max_bytes.filter(|_| !self.full);
         if failed {
-            print_json(dump_json(&data, self.pretty)?)?;
-            return Ok(ExitCode::FAILURE);
+            return output::bounded(dump_json(&data, self.pretty)?, None, false, limit);
         }
         if let Some(list) = data.as_array_mut() {
             let count = self.page_size.unwrap_or(list.len());
@@ -521,9 +604,17 @@ impl ExecArgs {
                 .collect();
         }
         if let Some(ref fields_csv) = self.fields {
-            data = project_fields(&data, fields_csv);
+            data = project_fields(&data, fields_csv, receipt.is_some())?;
         }
 
+        let bounded = |text: String, list: Option<&[Value]>| {
+            if let Some(receipt) = receipt
+                && let Some(max) = limit.filter(|&max| text.len() >= max)
+            {
+                return Ok(output::truncated_receipt(receipt, &data, max));
+            }
+            output::bounded(text, list, self.format == Some(OutputFormat::Ndjson), limit)
+        };
         let rendered = output::value(&data, self.format, self.json, self.pretty)?;
         if let Some(ref out_path) = self.out {
             if let Some(parent) = out_path.parent()
@@ -533,27 +624,17 @@ impl ExecArgs {
             }
             output::save(out_path, &rendered)?;
             let summary = summarize_saved(out_path, &rendered, &data);
-            print_json(dump_json(&summary, self.pretty)?)?;
-            return Ok(ExitCode::SUCCESS);
+            return bounded(dump_json(&summary, self.pretty)?, None);
         }
 
         if limit.is_some_and(|n| rendered.len() >= n) {
-            println!(
-                "{}",
-                output::bounded(
-                    rendered,
-                    data.as_array().map(Vec::as_slice),
-                    self.format == Some(OutputFormat::Ndjson),
-                    limit
-                )?
-            );
-            return Ok(ExitCode::SUCCESS);
+            return bounded(rendered, data.as_array().map(Vec::as_slice));
         }
         let char_len = rendered.chars().count();
         if self.max_chars > 0 && char_len > self.max_chars {
             let spill = save_temp("outputs", ".txt", rendered.as_bytes())?;
             let preview: String = rendered.chars().take(self.max_chars.min(1200)).collect();
-            let envelope = json!({
+            let mut envelope = json!({
                 "truncated": true,
                 "saved_to": spill.display().to_string(),
                 "total_chars": char_len,
@@ -561,11 +642,104 @@ impl ExecArgs {
                 "hint": "Use --fields or --out to filter before printing, or read saved_to.",
                 "preview": preview,
             });
-            print_json(dump_json(&envelope, self.pretty)?)?;
-            return Ok(ExitCode::SUCCESS);
+            if let Some(receipt) = receipt {
+                envelope
+                    .as_object_mut()
+                    .unwrap()
+                    .extend(receipt.as_object().unwrap().clone());
+                envelope["hint"] =
+                    json!("No repitas la operación. Leé el archivo indicado en saved_to.");
+            }
+            return bounded(dump_json(&envelope, self.pretty)?, None);
         }
 
-        println!("{rendered}");
-        Ok(ExitCode::SUCCESS)
+        Ok(rendered)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completed_write_reports_output_failure_without_retrying() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("directory");
+        fs::create_dir(&path)?;
+        let response = json!({"id":42, "name":"private"});
+        for (fields, out, cause) in [
+            (Some("missing".into()), None, "INVALID_FIELD_MASK"),
+            (None, Some(path), "OPERATIONAL_ERROR"),
+            (None, None, "OPERATIONAL_ERROR"),
+        ] {
+            let args = ExecArgs {
+                fields,
+                out,
+                ..Default::default()
+            };
+            let mut buf = [0; 256];
+            let capacity = if args.out.is_none() && args.fields.is_none() {
+                0
+            } else {
+                buf.len()
+            };
+            let error = args
+                .write_result(response.clone(), true, &mut buf[..capacity])
+                .unwrap_err();
+            let report = error.downcast::<CliError>()?;
+            assert_eq!(report.exit, 1);
+            let err = &report.to_rfc9457_envelope()["error"];
+            assert_eq!(err["code"], "OUTPUT_AFTER_SUCCESS");
+            assert_eq!(err["retryable"], false);
+            assert_eq!(err["next_actions"], json!([]));
+            assert!(report.hint.contains("No repitas"));
+            assert_eq!(
+                err["details"],
+                json!({"backend_succeeded":true,"retryable":false,"id":42,"cause":cause})
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn only_successful_writes_get_receipts() {
+        for (write, data) in [
+            (false, json!({"id":42})),
+            (true, json!({"ok":false})),
+            (true, json!({"complete":false})),
+        ] {
+            let error = ExecArgs::default()
+                .write_result(data, write, &mut [][..])
+                .unwrap_err();
+            assert!(error.is::<std::io::Error>());
+        }
+    }
+
+    #[test]
+    fn truncated_write_and_saved_summary_keep_receipts() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("result.json");
+        let response = json!({"id":42, "name":"x".repeat(200), "cursor":"next"});
+        for (max, out) in [(64, None), (96, None), (64, Some(path.clone()))] {
+            let args = ExecArgs {
+                max_bytes: Some(max),
+                out,
+                ..Default::default()
+            };
+            let mut buf = Vec::new();
+            assert_eq!(
+                args.write_result(response.clone(), true, &mut buf)?,
+                ExitCode::SUCCESS
+            );
+            assert!(buf.len() <= max);
+            let mut expected = json!({"truncated":true,"backend_succeeded":true,"retryable":false});
+            if max == 96 {
+                expected["id"] = json!(42);
+                expected["cursor"] = json!("next");
+            }
+            assert_eq!(serde_json::from_slice::<Value>(&buf)?, expected);
+        }
+        assert_eq!(serde_json::from_slice::<Value>(&fs::read(path)?)?, response);
+        Ok(())
     }
 }

@@ -27,7 +27,7 @@ Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está di
 
 ## Datos clave
 
-- Versión actual: 0.5.2 (actualizado 2026-12-22)
+- Versión actual: 0.5.2 (actualizado 2026-12-23)
 - Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: 75 comandos directos (26 rutas dedicadas documentadas) + 15 plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`

@@ -22,7 +22,7 @@ El agente consigue el archivo para tu equipo y comprueba que funciona. Si es la 
 
 ## Para agentes que ejecutan comandos locales
 
-Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.5.2 incluye **75 comandos directos** con parámetros tipados, errores RFC 9457 JSON por `stderr` con códigos de salida semánticos (`0`–`6`), `--format json|ndjson|toon|plain`, presupuesto estricto `--max-bytes` (incluye metadatos y salto final, mínimo 19 bytes con `OUTPUT_BUDGET_TOO_SMALL`) y TLS con `ring` sin CMake (conformidad **Cli-craft 0.4 Gold 8/8**). Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI se compila y se ejecuta sin Cli-craft. Cada comando llama directamente al código Rust de la integración. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
+Leé la [guía de conexión](docs/AGENT_INSTALL.md) o la [skill](SKILL.md). La versión 0.5.2 incluye **75 comandos directos** con parámetros tipados, errores RFC 9457 JSON por `stderr` con códigos de salida semánticos (`0`–`6`), `--format json|ndjson|toon|plain`, presupuesto estricto `--max-bytes` (incluye metadatos y salto final, mínimo 19 bytes en lecturas y simulaciones, 64 en escrituras) y TLS con `ring` sin CMake (conformidad **Cli-craft 0.4 Gold 8/8**). Además, hay [15 plantillas de lectura](docs/requests.json) para el comando genérico. La CLI se compila y se ejecuta sin Cli-craft. Cada comando llama directamente al código Rust de la integración. El catálogo, los esquemas y las simulaciones funcionan sin cuenta. Un chat sin acceso a la computadora no puede ejecutar la CLI por sí solo.
 
 ```text
 mercadolibre tools -s shipment --fields command,description
@@ -61,4 +61,6 @@ Las pruebas usan datos simulados. El sitio estático se genera desde el mismo co
 
 Proyecto independiente de Mercado Libre. [Licencia MIT](LICENSE). El mapa de opciones y el contrato Agent-First siguen [Cli-craft 0.4](https://github.com/erwin-rs/Cli-craft). Las funciones de formato adaptadas de ese proyecto conservan su [licencia Apache 2.0](LICENSE-Cli-craft).
 
-El presupuesto de `--max-bytes` incluye el salto final y los metadatos. Usá 19 bytes como mínimo. Ante `truncated`, reducí los campos o pedí una página menor.
+El presupuesto de `--max-bytes` incluye el salto final y los metadatos. Usá al menos 19 bytes para lecturas o simulaciones y 64 para escrituras. Un límite menor devuelve `OUTPUT_BUDGET_TOO_SMALL` antes de ejecutar la operación. Si una lectura devuelve `truncated`, reducí los campos o pedí una página menor.
+
+Si Mercado Libre completó una escritura y falla la salida, la CLI devuelve `OUTPUT_AFTER_SUCCESS` con `error.details.backend_succeeded: true` y `retryable: false`. Si la respuesta se trunca, el comprobante conserva ambos indicadores. En los dos casos, **no repitas la escritura**. Verificá el resultado con una consulta de solo lectura.

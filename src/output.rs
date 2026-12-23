@@ -15,6 +15,7 @@ pub struct CliError {
     pub message: String,
     pub hint: String,
     pub next_actions: Vec<String>,
+    pub details: Option<Value>,
 }
 
 impl CliError {
@@ -28,6 +29,7 @@ impl CliError {
                 "Ejecutá '{CLI_NAME} schema' o '{CLI_NAME} --help' para consultar el uso válido."
             ),
             next_actions: vec![format!("{CLI_NAME} schema")],
+            details: None,
         }
     }
 
@@ -53,7 +55,7 @@ impl CliError {
     }
 
     pub fn to_rfc9457_envelope(&self) -> Value {
-        json!({
+        let mut envelope = json!({
             "ok": false,
             "error": {
                 "type": format!("urn:{CLI_NAME}:error:{}", self.category),
@@ -65,7 +67,11 @@ impl CliError {
                 "recovery_hint": self.hint,
                 "next_actions": self.next_actions,
             }
-        })
+        });
+        if let Some(details) = &self.details {
+            envelope["error"]["details"] = details.clone();
+        }
+        envelope
     }
 }
 
@@ -123,6 +129,41 @@ pub fn check_budget(limit: Option<usize>) -> Result<()> {
         .into());
     }
     Ok(())
+}
+
+pub fn receipt(data: &Value) -> Value {
+    let mut receipt = json!({"backend_succeeded":true,"retryable":false});
+    if let Some(id) = data
+        .get("id")
+        .filter(|v| v.is_number() || v.as_str().is_some_and(|s| s.len() <= 128))
+    {
+        receipt["id"] = id.clone();
+    }
+    receipt
+}
+
+pub fn truncated_receipt(receipt: &Value, data: &Value, limit: usize) -> String {
+    let mut short = receipt.clone();
+    short["truncated"] = json!(true);
+    if short.to_string().len() >= limit {
+        short.as_object_mut().unwrap().remove("id");
+    }
+    for key in [
+        "cursor",
+        "nextCursor",
+        "next_cursor",
+        "next",
+        "nextPageToken",
+        "pagination",
+    ] {
+        if let Some(cursor) = data.get(key) {
+            short[key] = cursor.clone();
+            if short.to_string().len() >= limit {
+                short.as_object_mut().unwrap().remove(key);
+            }
+        }
+    }
+    short.to_string()
 }
 
 pub fn bounded(

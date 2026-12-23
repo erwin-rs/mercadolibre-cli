@@ -10,7 +10,7 @@ repo = 'https://github.com/erwin-rs/mercadolibre-cli'
 release = repo + '/releases/latest'
 guide = repo + '/blob/main/docs/AGENT_INSTALL.md'
 version = next(line.split('"')[1] for line in (root/'Cargo.toml').read_text().splitlines() if line.startswith('version ='))
-last_modified = '2026-12-22'
+last_modified = '2026-12-23'
 gsc_verification = 'FZ6enzT8oNGCCgymcxSn_qCk7VdGEpz_7Z4Rwbl0lz4'
 og_image_alt = 'Mercado Libre CLI para agentes de IA: consultá stock, ventas, envíos y preguntas desde un único ejecutable.'
 tools = json.loads((root/'src/data/mcp_contract.json').read_text())['tools']
@@ -68,7 +68,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
             'Transporte MCP opcional (serve por stdio o HTTP local) compatible con los nombres meli_*',
             'Simulación local offline (--dry-run) y confirmación explícita (--confirm / --yes) para escrituras',
             'Auditoría de stock y publicaciones, historial de envíos, preguntas, promociones, reclamos y devoluciones',
-            'Conformidad Cli-craft 0.4 Gold (8/8 gates): errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, presupuesto estricto --max-bytes (incluye metadatos y salto final, OUTPUT_BUDGET_TOO_SMALL) y TLS ring sin CMake',
+            'Conformidad Cli-craft 0.4.1 Gold (8/8 gates): errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, presupuesto estricto --max-bytes, detección OUTPUT_AFTER_SUCCESS tras escrituras exitosas y TLS ring sin CMake',
         ],
         'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','availability':'https://schema.org/InStock'},
         'author':{'@id':base+'#author'},
@@ -136,7 +136,24 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{description}"><meta name="twitter:image" content="{base}assets/portada.png"><meta name="twitter:image:alt" content="{og_image_alt}">
 <meta name="theme-color" content="#e6f4ff">
 <link rel="icon" href="{rel}assets/marca.svg"><link rel="preload" href="{rel}assets/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{rel}assets/site.css"><script defer src="{rel}assets/site.js"></script>
+<link rel="stylesheet" href="{rel}assets/vendor/animate.min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/hover-min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/aos.css">
+<link rel="stylesheet" href="{rel}assets/vendor/magic.min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/csshake.min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/loading.min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/transition.min.css">
+<link rel="stylesheet" href="{rel}assets/vendor/splitting.css">
+<link rel="stylesheet" href="{rel}assets/site.css">
+<link rel="stylesheet" href="{rel}assets/vendor/hyper-motion.css">
+<script defer src="{rel}assets/vendor/aos.js"></script>
+<script defer src="{rel}assets/vendor/splitting.min.js"></script>
+<script defer src="{rel}assets/vendor/vanilla-tilt.min.js"></script>
+<script defer src="{rel}assets/vendor/confetti.browser.js"></script>
+<script defer src="{rel}assets/vendor/particles.js"></script>
+<script defer src="{rel}assets/vendor/rough-notation.iife.js"></script>
+<script defer src="{rel}assets/site.js"></script>
+<script defer src="{rel}assets/vendor/hyper-motion.js" data-theme="mercadolibre"></script>
 <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False)}</script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><nav aria-label="Principal">{links}<a class="repo" href="{repo}">GitHub ↗</a></nav></div></header>
@@ -166,14 +183,14 @@ home_faqs=[
     ),
     (
         '¿Qué tengo que instalar en Windows?',
-        'Si ya usás un agente local, pasale el pedido del inicio. El agente descarga y verifica el archivo para Windows 11. Alcanza con un único ejecutable. Podés usarlo sin instalar Rust, Python, Node.js ni un servidor MCP. Podés pedirle una prueba sin conectar la cuenta.',
-        'Si ya usás un agente local, pasale el pedido del inicio. El agente descarga y verifica el archivo para Windows 11. Alcanza con un único ejecutable. Podés usarlo sin instalar Rust, Python, Node.js ni un servidor MCP. Podés pedirle una prueba sin conectar la cuenta.',
+        'Si ya usás un agente local, pasale el pedido del inicio para que descargue y verifique el binario de Windows 11. Es un solo ejecutable: no hace falta instalar Rust, Python, Node.js ni un servidor MCP, y podés probarlo con una simulación antes de conectar tu cuenta.',
+        'Si ya usás un agente local, pasale el pedido del inicio para que descargue y verifique el binario de Windows 11. Es un solo ejecutable: no hace falta instalar Rust, Python, Node.js ni un servidor MCP, y podés probarlo con una simulación antes de conectar tu cuenta.',
         False,
     ),
     (
         '¿Cuánto cuesta?',
-        'El proyecto se distribuye gratis bajo licencia MIT. El servicio de IA que elijas puede cobrar por el uso del agente. Las comisiones de Mercado Libre se siguen aplicando según las condiciones de tu cuenta.',
-        'El proyecto se distribuye gratis bajo licencia MIT. El servicio de IA que elijas puede cobrar por el uso del agente. Las comisiones de Mercado Libre se siguen aplicando según las condiciones de tu cuenta.',
+        'La CLI es gratis y de código abierto bajo licencia MIT. Solo pagás el servicio de IA que elijas usar y las comisiones habituales de tu cuenta de Mercado Libre.',
+        'La CLI es gratis y de código abierto bajo licencia MIT. Solo pagás el servicio de IA que elijas usar y las comisiones habituales de tu cuenta de Mercado Libre.',
         False,
     ),
     (
@@ -212,7 +229,7 @@ faq_schema={
 page('', 'Mercado Libre CLI para agentes de IA | Stock, ventas y envíos','Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con un solo ejecutable.', 'Tu tienda de Mercado Libre, en una charla.', 'Pedile a tu IA que revise el stock, ubique un envío o prepare una respuesta. Copiá este pedido y pegalo en el chat del agente que usás en tu compu.', f'''
 <section class="wrap section play"><div><h2>¿Qué le pedirías hoy?</h2><p>Elegí un tema para ver cómo sería la charla. Los datos son de ejemplo.</p><div class="choices" hidden>{choices}</div></div><div aria-live="polite">{chat}</div></section>
 <section class="wrap section split"><div><h2>Dejá que tu IA haga la parte técnica</h2><p>Mercado Libre CLI conecta al agente que usás en tu computadora con la API oficial de tu cuenta de vendedor. Es un único ejecutable en Rust con {total} comandos tipados y {len(extra_templates)} plantillas GET para Windows 11, macOS y Linux.</p><p>Si usabas el MCP o la CLI 0.4, ya podés actualizar a <strong>mercadolibre {version}</strong>. El agente puede reutilizar la autorización y conservar tu cliente MCP. Si es tu primera vez, te acompaña mientras creás la aplicación en Mercado Libre y revisás los permisos.</p><p><a href="windows/">Así es la primera conexión</a></p></div>
-<div><h2>Vos decidís qué cambia</h2><p>Probá con una pregunta concreta. Si una promoción parece conveniente, pedí ver el precio actual, el descuento y el precio final antes de aceptarla. Para revisar fotos, pedí una lista de publicaciones y el motivo de cada observación.</p><p>La CLI pide una confirmación al agente antes de escribir en la cuenta. El agente tiene que consultarte primero. Una lectura puede mostrar información privada de tus ventas.</p><p><a href="permisos/">Cómo cuidar los datos de tu negocio</a></p></div></section>
+<div><h2>Vos decidís qué cambia</h2><p>Probá con una pregunta concreta. Si una promoción parece conveniente, pedí ver el precio actual, el descuento y el precio final antes de aceptarla. Para revisar fotos, pedí una lista de publicaciones y el motivo de cada observación.</p><p>Antes de escribir en tu cuenta, la CLI exige confirmación explícita y tu agente tiene que consultarte primero. Tené en cuenta que incluso las consultas de lectura muestran datos privados de tus ventas.</p><p><a href="permisos/">Cómo cuidar los datos de tu negocio</a></p></div></section>
 <section class="wrap section faq"><h2>Antes de conectar tu cuenta</h2>{faq_html}</section>''',kind='WebPage',extra_graph=[faq_schema])
 
 windows_steps=[
@@ -249,7 +266,7 @@ page('windows','Cómo conectar Mercado Libre a tu IA en Windows 11','Copiá el p
 <p>Usá el chat de un agente que pueda trabajar con archivos y comandos en tu computadora. Si solo querés ver cómo funciona, pedile primero una simulación sin conectar tu cuenta.</p>
 <blockquote id="inicio" class="prompt">{prompt}</blockquote>{copy('inicio')}
 <h2>Qué pasa después</h2><ol>{windows_steps_html}</ol>
-<h2>Si ya usabas el MCP o la CLI 0.4</h2><p>La versión {version} incluye comandos directos en un único archivo, <code>mercadolibre.exe</code>. Funciona sin un servidor activo. Pedile al agente que conserve la configuración y verifique la autorización existente. Podés seguir usando tu cliente MCP mientras probás la CLI. Con una conexión válida evitás crear otra aplicación y volver a generar credenciales.</p>
+<h2>Si ya usabas el MCP o la CLI 0.4</h2><p>La versión {version} trae comandos directos en un único archivo (<code>mercadolibre.exe</code>) que corre sin mantener un servidor activo. Pedile al agente que conserve tu configuración y valide la autorización previa; podés seguir usando tu cliente MCP mientras probás la CLI y así evitás crear otra aplicación o volver a generar credenciales.</p>
 <h2>Cómo saber si quedó listo</h2><p>Probá con una publicación que conozcas. Pedile al agente que te diga el título y cuántas unidades quedan. Si vendés variantes, revisá que haya elegido el talle o color correcto. Un resultado vacío puede deberse a un filtro o a otra cuenta.</p>
 <h2>También en macOS y Linux</h2><p>El mismo pedido sirve en Mac con Apple Silicon o Intel y en Linux x86-64. En Windows 11 hay un ejecutable x64. En ARM64 se usa emulación x64. La <a href="{guide}">guía para agentes</a> identifica los archivos para cada plataforma.</p>
 <p><a href="../ejemplos/">Probá con un pedido de tu tienda</a> o revisá <a href="../permisos/">qué permisos necesita tu IA</a>.</p>''',extra_graph=[windows_howto])
@@ -270,7 +287,7 @@ page('permisos','Permisos y privacidad al conectar Mercado Libre con IA','Qué d
 <p>La CLI se ejecuta en tu equipo. Para consultar datos reales necesita autorización mediante OAuth, el mecanismo con el que Mercado Libre te muestra qué acceso vas a conceder. Revisá quién figura como titular y los permisos de la aplicación. Si querés limitarte a una demostración, podés probar los <a href="../ejemplos/">ejemplos</a> sin usar datos de tu cuenta.</p>
 <p>La CLI admite cambios reales. Pedirle a la IA que solo lea tus ventas es una instrucción para el agente. La autorización de Mercado Libre puede incluir permisos más amplios. Si ese alcance te resulta excesivo, evitá autorizar y pedí una prueba local.</p>
 <h2>Dónde quedan tus datos</h2>
-<p>La configuración, los tokens y las reglas del negocio se guardan sin cifrar en archivos de tu usuario. Restringí el acceso a esa carpeta. El sitio que estás leyendo es estático. No tiene un formulario de acceso ni recibe detalles de tus pedidos.</p>
+<p>La configuración, los tokens y las reglas del negocio se guardan sin cifrar en archivos de tu usuario, así que restringí el acceso a esa carpeta. Este sitio es estático: no tiene formularios de acceso ni recibe datos de tus pedidos.</p>
 <p>Tu agente sí puede ver los resultados de las consultas. Si trabaja con un servicio en la nube, revisá las condiciones de ese servicio. Pedile que muestre solo los campos necesarios y evitá incluir nombres, domicilios y teléfonos en los informes.</p>
 <h2>Cuando hay que cambiar algo</h2>
 <p>Pedí una vista previa con código de publicación, valor anterior y valor propuesto. Cada escritura mediante el comando de ejecución requiere una opción de confirmación. El agente puede activarla, por eso conviene dejar por escrito qué autorizás. Esa opción corresponde a la CLI. Los clientes que siguen usando MCP mantienen sus controles propios.</p>

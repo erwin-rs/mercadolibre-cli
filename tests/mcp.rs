@@ -402,6 +402,27 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
         true,
     )?;
     assert_eq!(api["requires_confirmation"], true);
+    for (mode, ok) in [("--dry-run", true), ("--yes", false)] {
+        let result = run(
+            &[
+                "api-request",
+                "--method",
+                "POST",
+                "--path",
+                "/items",
+                mode,
+                "--max-bytes",
+                "63",
+            ],
+            ok,
+        )?;
+        if ok {
+            assert_eq!(result["truncated"], true);
+            assert!(result.get("backend_succeeded").is_none());
+        } else {
+            assert_eq!(result["error"]["code"], "OUTPUT_BUDGET_TOO_SMALL");
+        }
+    }
     let find = run(
         &["find-tool", "--query", "stock", "--fields", "query"],
         true,
