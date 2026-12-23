@@ -133,6 +133,7 @@ impl Command {
                 json!({
                     "name": "mercadolibre",
                     "version": env!("CARGO_PKG_VERSION"),
+                    "generator_version": "0.5.0",
                     "schema_version": "1",
                     "standard": "agent-first-cli-2026"
                 })
@@ -156,8 +157,11 @@ async fn main() -> ExitCode {
     if argv.len() == 1 {
         argv.push("--help".into());
     }
-    if argv.len() == 3 && argv[1] == "--version" && argv[2] == "--json" {
-        argv[1] = "version".into();
+    if argv.len() == 3
+        && ((matches!(argv[1].to_str(), Some("--version" | "-V")) && argv[2] == "--json")
+            || (argv[1] == "--json" && matches!(argv[2].to_str(), Some("--version" | "-V"))))
+    {
+        argv = vec![argv[0].clone(), "version".into(), "--json".into()];
     }
     let command = commands::parse(argv);
     let as_json = command.json();

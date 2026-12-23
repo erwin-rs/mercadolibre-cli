@@ -23,7 +23,9 @@ def sample(prop):
             'object':{}, 'array':['MLA123','MLA456']}[prop['type']]
 
 with tempfile.TemporaryDirectory() as state:
-    version = run('--version', '--json')['version']
+    ver = run('--version', '--json')
+    version = ver['version']
+    assert ver['generator_version'] == '0.5.0', ver
     assert f'Versión actual: {version} ' in (docs/'llms.txt').read_text()
     commands = json.loads((docs/'commands.json').read_text())
     examples = json.loads((docs/'requests.json').read_text())

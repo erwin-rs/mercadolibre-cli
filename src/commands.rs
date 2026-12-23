@@ -1,4 +1,4 @@
-//! Direct command and flag names generated from tools/list with Cli-craft 0.3.
+//! Direct command and flag names aligned with Cli-craft 0.5.0.
 //! The checked-in mapping dispatches to Rust in-process, without a transport.
 use crate::{
     Cli, Command,

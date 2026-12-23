@@ -1,4 +1,4 @@
-//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.4 errors and truncation.
+//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.5.0 errors and truncation.
 use crate::cli_exec::ToolsArgs;
 use anyhow::Result;
 use clap::ValueEnum;
@@ -209,6 +209,15 @@ pub fn bounded(
             return Ok(s);
         }
     }
+    if meta.to_string().len() < max {
+        return Ok(meta.to_string());
+    }
+    meta["recovery_hint"] = json!("Subí --max-bytes.");
+    if meta.to_string().len() < max {
+        return Ok(meta.to_string());
+    }
+    meta["size_hint"] = json!({"max_bytes": max});
+    meta["recovery_hint"] = json!("Subí límite");
     for key in ["recovery_hint", "size_hint"] {
         let s = meta.to_string();
         if s.len() < max {
@@ -340,7 +349,7 @@ pub fn catalog(args: ToolsArgs, rows: &[Value]) -> Result<String> {
 fn agent_budget_includes_truncation_metadata() {
     let items = vec![json!({"id":"ñ"}); 1000];
     for nd in [false, true] {
-        for n in [19, 80, 140, 512] {
+        for n in [19, 80, 120, 140, 512] {
             let s = bounded(json!(&items).to_string(), Some(&items), nd, Some(n)).unwrap();
             assert!(s.len() < n);
             for line in s.lines() {
@@ -348,10 +357,22 @@ fn agent_budget_includes_truncation_metadata() {
             }
         }
     }
+    let at_120: Value = serde_json::from_str(
+        &bounded(json!(&items).to_string(), Some(&items), false, Some(120)).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(at_120["truncated"], true);
+    assert!(at_120["size_hint"]["full_bytes"].is_u64());
+    assert_eq!(at_120["size_hint"]["max_bytes"], 120);
+    assert!(
+        at_120["recovery_hint"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+    );
     assert!(check_budget(Some(10)).is_err());
 }
 
-// TOON and plain scalar formatting adapted from Cli-craft 0.3 (Apache-2.0).
+// TOON and plain scalar formatting adapted from Cli-craft 0.5.0 (Apache-2.0).
 /// Encode a uniform array of objects in TOON (Token-Oriented Object Notation).
 #[must_use]
 pub fn encode_toon_list(

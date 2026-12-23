@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4
+
+- Actualizado el contrato Agent-First y sus metadatos a **Cli-craft 0.5.0** (`agent-first-cli-2026`, auditoría `cli-craft audit run` en banda **Gold 8/8**):
+  - `version` y `--version --json` (además de `-V --json` y `--json --version`) exponen `"generator_version": "0.5.0"`.
+  - El truncado progresivo de `--max-bytes` conserva `size_hint` y `recovery_hint` incluso en presupuestos ajustados (`120` y `80` bytes) antes de degradar a `{"truncated":true}`.
+  - Documentación, `SKILL.md`, `llms.txt` y sitio estático de GitHub Pages actualizados para **Cli-craft 0.5.0** con instrucciones nativas sin compiladores para Windows 11, macOS y Linux.
+
 ## 0.5.3
 
 - Si Mercado Libre completó una escritura y falla la salida, la CLI devuelve `OUTPUT_AFTER_SUCCESS` con código de salida `1`. Tanto el error como el comprobante de una respuesta truncada incluyen `backend_succeeded: true` y `retryable: false`. Verificá el resultado con una lectura y evitá repetir el cambio.

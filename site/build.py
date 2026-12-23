@@ -68,7 +68,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
             'Transporte MCP opcional (serve por stdio o HTTP local) compatible con los nombres meli_*',
             'Simulación local offline (--dry-run) y confirmación explícita (--confirm / --yes) para escrituras',
             'Auditoría de stock y publicaciones, historial de envíos, preguntas, promociones, reclamos y devoluciones',
-            'Conformidad Cli-craft 0.4.1 Gold (8/8 gates): errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, presupuesto estricto --max-bytes, detección OUTPUT_AFTER_SUCCESS tras escrituras exitosas y TLS ring sin CMake',
+            'Conformidad Cli-craft 0.5.0 Gold (8/8 gates): binario nativo sin compiladores para Windows 11, macOS y Linux, errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, presupuesto estricto --max-bytes, detección OUTPUT_AFTER_SUCCESS tras escrituras exitosas y TLS ring sin CMake',
         ],
         'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','availability':'https://schema.org/InStock'},
         'author':{'@id':base+'#author'},
@@ -150,7 +150,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
 </head><body>
 <header><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><nav aria-label="Principal">{links}<a class="repo" href="{repo}">GitHub ↗</a></nav></div></header>
 <main>{contents}</main>
-<footer><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><a href="{rel}permisos/">Permisos y privacidad</a><a href="{rel}api/">Cobertura de la API</a><a href="{guide}">Guía para agentes</a><a href="{release}">Versión {version}</a><small>Proyecto independiente de Federico Clavero (erwin-rs). Sin afiliación con Mercado Libre. Código abierto bajo licencia MIT.</small></div></footer>
+<footer><div class="wrap"><a class="brand" href="{rel}"><img src="{rel}assets/marca.svg" alt="" width="40" height="40">Mercado Libre CLI</a><a href="{rel}permisos/">Permisos y privacidad</a><a href="{rel}api/">Cobertura de la API</a><a href="{guide}">Guía para agentes</a><a href="{release}">Versión {version} · Cli-craft 0.5.0</a><small>Proyecto independiente de Federico Clavero (erwin-rs). Sin afiliación con Mercado Libre. Código abierto bajo licencia MIT.</small></div></footer>
 </body></html>'''
     (directory/'index.html').write_text(html)
 
@@ -220,7 +220,7 @@ faq_schema={
 }
 page('', 'Mercado Libre CLI para agentes de IA | Stock, ventas y envíos','Pedile a tu IA que revise stock, ventas y preguntas de Mercado Libre. Copiá el pedido para conectarla en Windows, macOS o Linux con un solo ejecutable.', 'Tu tienda de Mercado Libre, en una charla.', 'Pedile a tu IA que revise el stock, ubique un envío o prepare una respuesta. Copiá este pedido y pegalo en el chat del agente que usás en tu compu.', f'''
 <section class="wrap section play"><div><h2>¿Qué le pedirías hoy?</h2><p>Elegí un tema para ver cómo sería la charla. Los datos son de ejemplo.</p><div class="choices" hidden>{choices}</div></div><div aria-live="polite">{chat}</div></section>
-<section class="wrap section split"><div><h2>Dejá que tu IA haga la parte técnica</h2><p>Mercado Libre CLI conecta al agente que usás en tu computadora con la API oficial de tu cuenta de vendedor. Es un único ejecutable en Rust con {total} comandos tipados y {len(extra_templates)} plantillas GET para Windows 11, macOS y Linux.</p><p>Si usabas el MCP o la CLI 0.4, ya podés actualizar a <strong>mercadolibre {version}</strong>. El agente puede reutilizar la autorización y conservar tu cliente MCP. Si es tu primera vez, te acompaña mientras creás la aplicación en Mercado Libre y revisás los permisos.</p><p><a href="windows/">Así es la primera conexión</a></p></div>
+<section class="wrap section split"><div><h2>Dejá que tu IA haga la parte técnica</h2><p>Mercado Libre CLI conecta al agente que usás en tu computadora con la API oficial de tu cuenta de vendedor. Es un único ejecutable nativo en Rust (conformidad <strong>Cli-craft 0.5.0 Gold 8/8</strong>) con {total} comandos tipados y {len(extra_templates)} plantillas GET para Windows 11, macOS y Linux, sin instalar compiladores, Rust, Node.js ni Python.</p><p>Si usabas el MCP o la CLI 0.4, ya podés actualizar a <strong>mercadolibre {version}</strong>. El agente puede reutilizar la autorización y conservar tu cliente MCP. Si es tu primera vez, te acompaña mientras creás la aplicación en Mercado Libre y revisás los permisos.</p><p><a href="windows/">Así es la primera conexión</a></p></div>
 <div><h2>Vos decidís qué cambia</h2><p>Probá con una pregunta concreta. Si una promoción parece conveniente, pedí ver el precio actual, el descuento y el precio final antes de aceptarla. Para revisar fotos, pedí una lista de publicaciones y el motivo de cada observación.</p><p>Antes de escribir en tu cuenta, la CLI exige confirmación explícita y tu agente tiene que consultarte primero. Tené en cuenta que incluso las consultas de lectura muestran datos privados de tus ventas.</p><p><a href="permisos/">Cómo cuidar los datos de tu negocio</a></p></div></section>
 <section class="wrap section faq"><h2>Antes de conectar tu cuenta</h2>{faq_html}</section>''',kind='WebPage',extra_graph=[faq_schema])
 
@@ -260,7 +260,7 @@ page('windows','Cómo conectar Mercado Libre a tu IA en Windows 11','Copiá el p
 <h2>Qué pasa después</h2><ol>{windows_steps_html}</ol>
 <h2>Si ya usabas el MCP o la CLI 0.4</h2><p>La versión {version} trae comandos directos en un único archivo (<code>mercadolibre.exe</code>) que corre sin mantener un servidor activo. Pedile al agente que conserve tu configuración y valide la autorización previa; podés seguir usando tu cliente MCP mientras probás la CLI y así evitás crear otra aplicación o volver a generar credenciales.</p>
 <h2>Cómo saber si quedó listo</h2><p>Probá con una publicación que conozcas. Pedile al agente que te diga el título y cuántas unidades quedan. Si vendés variantes, revisá que haya elegido el talle o color correcto. Un resultado vacío puede deberse a un filtro o a otra cuenta.</p>
-<h2>También en macOS y Linux</h2><p>El mismo pedido sirve en Mac con Apple Silicon o Intel y en Linux x86-64. En Windows 11 hay un ejecutable x64. En ARM64 se usa emulación x64. La <a href="{guide}">guía para agentes</a> identifica los archivos para cada plataforma.</p>
+<h2>También en macOS y Linux (instalación nativa sin compiladores)</h2><p>El mismo pedido sirve en Windows 11 (<code>mercadolibre.exe</code> en x64 y ARM64 mediante emulación), macOS con Apple Silicon o Intel (<code>mercadolibre-mcp-macos-arm64.tar.gz</code> / <code>x86_64</code>) y Linux x86-64 (<code>mercadolibre-mcp-linux-x86_64.tar.gz</code>). No hace falta instalar Rust, compiladores C, Node.js, Python ni Git: la CLI {version} cumple con <strong>Cli-craft 0.5.0 Gold (8/8)</strong> desde un único binario verificado con <code>SHA256SUMS.txt</code>. La <a href="{guide}">guía para agentes</a> detalla las rutas y comandos para cada sistema operativo.</p>
 <p><a href="../ejemplos/">Probá con un pedido de tu tienda</a> o revisá <a href="../permisos/">qué permisos necesita tu IA</a>.</p>''',extra_graph=[windows_howto])
 cases=[
 ('stock','Detectar faltantes de stock','Revisá mis publicaciones activas y buscá las que tengan menos de tres unidades. Ordenalas por cantidad disponible y mostrame título, código y stock. Avisame si alguna página quedó sin consultar. No modifiques el inventario.','Para una reposición, separá unidades vendibles de las que todavía están en camino. Si tu sistema de inventario sincroniza con Mercado Libre, compará ambos antes de ajustar cantidades.', 'catalog-audit'),
@@ -382,7 +382,8 @@ Si recibís `OUTPUT_AFTER_SUCCESS` o `backend_succeeded: true`, la escritura ya 
 ## Datos clave
 
 - Versión actual: {version} (actualizado {last_modified})
-- Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
+- Estándar y conformidad: Cli-craft 0.5.0 Gold (8/8 gates, `agent-first-cli-2026`, `generator_version: "0.5.0"`)
+- Lenguaje y distribución: Rust, binario único nativo sin compiladores (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: {total} comandos directos ({len(routes)} rutas dedicadas documentadas) + {len(extra_templates)} plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`
 - Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/erwin-rs`)

@@ -337,7 +337,10 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
     };
     let version = run(&["--version", "--json"], true)?;
     assert_eq!(version["name"], "mercadolibre");
+    assert_eq!(version["generator_version"], "0.5.0");
     assert_eq!(version["standard"], "agent-first-cli-2026");
+    assert_eq!(version, run(&["-V", "--json"], true)?);
+    assert_eq!(version, run(&["--json", "--version"], true)?);
     let schema = run(&["schema", "shipment-history"], true)?;
     assert_eq!(schema["flags"]["shipment-id"], "shipment_id");
     assert!(schema["$schema"].is_string());
@@ -435,9 +438,15 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
     assert_eq!(trunc["truncated"], true);
     assert!(trunc["size_hint"]["full_bytes"].is_u64());
     assert!(trunc["recovery_hint"].is_string());
-    let schema_trunc = run(&["schema", "--max-bytes", "140", "--json"], true)?;
+    let schema_trunc = run(&["schema", "--max-bytes", "120", "--json"], true)?;
     assert_eq!(schema_trunc["truncated"], true);
     assert!(schema_trunc["size_hint"]["full_bytes"].is_u64());
+    assert_eq!(schema_trunc["size_hint"]["max_bytes"], 120);
+    assert!(
+        schema_trunc["recovery_hint"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+    );
     let empty = run(&["schema", "--search", "zzzz_no_match_999", "--json"], true)?;
     assert_eq!(empty["total"], 0);
     assert_eq!(empty["items"].as_array().unwrap().len(), 0);

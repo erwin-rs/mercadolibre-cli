@@ -2,11 +2,11 @@
 
 > Mercado Libre CLI (`mercadolibre`) es una herramienta de código abierto en Rust que conecta agentes de IA locales con la API oficial de vendedores de Mercado Libre mediante 75 comandos tipados, 15 plantillas GET vía `api-request` y transporte MCP opcional (`serve`). Proyecto independiente de Mercado Libre creado por Federico Clavero (erwin-rs) bajo licencia MIT.
 
-La versión 0.5.3 se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
+La versión 0.5.4 se distribuye como un único ejecutable autónomo para Windows 11, macOS (Apple Silicon e Intel) y Linux x86-64, sin requerir Rust, Python, Node.js ni un servidor MCP activo. Soporta simulación offline (`--dry-run`), confirmación explícita para escrituras (`--confirm` / `--yes`), OAuth oficial local y compatibilidad total con los nombres `meli_*` de versiones anteriores.
 
 ## Para agentes
 
-Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` 0.5.3 con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
+Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá que está disponible `mercadolibre` 0.5.4 con comandos directos. Conservá el estado y la autorización. Verificá con `mercadolibre schema shipment-history` y `mercadolibre shipment-history --shipment-id 123 --dry-run`.
 
 Si recibís `OUTPUT_AFTER_SUCCESS` o `backend_succeeded: true`, la escritura ya se completó. No la repitas. Verificá el resultado con una lectura.
 
@@ -29,8 +29,9 @@ Si recibís `OUTPUT_AFTER_SUCCESS` o `backend_succeeded: true`, la escritura ya 
 
 ## Datos clave
 
-- Versión actual: 0.5.3 (actualizado 2026-12-23)
-- Lenguaje y distribución: Rust, binario único autónomo (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
+- Versión actual: 0.5.4 (actualizado 2026-12-23)
+- Estándar y conformidad: Cli-craft 0.5.0 Gold (8/8 gates, `agent-first-cli-2026`, `generator_version: "0.5.0"`)
+- Lenguaje y distribución: Rust, binario único nativo sin compiladores (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: 75 comandos directos (26 rutas dedicadas documentadas) + 15 plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`
 - Licencia y autor: MIT (con funciones de formato bajo Apache 2.0 de Cli-craft), desarrollado por Federico Clavero (`https://github.com/erwin-rs`)

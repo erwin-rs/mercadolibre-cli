@@ -4,7 +4,7 @@ Ejecutá los pasos técnicos en el equipo del vendedor. Hablale en su idioma. Ex
 
 ## 1. Preparar la CLI
 
-Buscá `mercadolibre`, `mercadolibre-mcp`, `cli-craft-mercadolibre` y `mercadolibre-tools`. Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá al usuario que puede actualizar a la CLI autónoma conservando su autorización. Verificá la versión con `--version` y el soporte de opciones con `schema shipment-history`. Si falta o hay que actualizarla, consultá [la última versión estable](https://github.com/erwin-rs/mercadolibre-cli/releases/latest) y fijá el mismo tag para el archivo y `SHA256SUMS.txt`. Para contar con los comprobantes de escritura, usá la versión 0.5.3 o posterior.
+Buscá `mercadolibre`, `mercadolibre-mcp`, `cli-craft-mercadolibre` y `mercadolibre-tools`. Si encontrás una instalación MCP o una CLI anterior a 0.5, avisá al usuario que puede actualizar a la CLI autónoma conservando su autorización. Verificá la versión con `--version --json` (`generator_version: "0.5.0"`) y el soporte de opciones con `schema shipment-history`. Si falta o hay que actualizarla, consultá [la última versión estable](https://github.com/erwin-rs/mercadolibre-cli/releases/latest) y fijá el mismo tag para el archivo y `SHA256SUMS.txt`. Para contar con los comprobantes de escritura y conformidad **Cli-craft 0.5.0**, usá la versión `0.5.4` o posterior. No hace falta instalar Rust, compiladores C, Node.js, Git ni Python.
 
 | Equipo | Archivo | Binario |
 | --- | --- | --- |
