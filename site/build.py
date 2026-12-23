@@ -10,7 +10,7 @@ repo = 'https://github.com/erwin-rs/mercadolibre-cli'
 release = repo + '/releases/latest'
 guide = repo + '/blob/main/docs/AGENT_INSTALL.md'
 version = next(line.split('"')[1] for line in (root/'Cargo.toml').read_text().splitlines() if line.startswith('version ='))
-last_modified = '2026-12-18'
+last_modified = '2026-12-22'
 gsc_verification = 'FZ6enzT8oNGCCgymcxSn_qCk7VdGEpz_7Z4Rwbl0lz4'
 og_image_alt = 'Mercado Libre CLI para agentes de IA: consultá stock, ventas, envíos y preguntas desde un único ejecutable.'
 tools = json.loads((root/'src/data/mcp_contract.json').read_text())['tools']
@@ -68,7 +68,7 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
             'Transporte MCP opcional (serve por stdio o HTTP local) compatible con los nombres meli_*',
             'Simulación local offline (--dry-run) y confirmación explícita (--confirm / --yes) para escrituras',
             'Auditoría de stock y publicaciones, historial de envíos, preguntas, promociones, reclamos y devoluciones',
-            'Conformidad Cli-craft 0.3 Gold (8/8 gates): errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, truncado progresivo --max-bytes y TLS ring sin CMake',
+            'Conformidad Cli-craft 0.4 Gold (8/8 gates): errores RFC 9457 JSON por stderr, códigos semánticos (0–6), NDJSON/TOON, presupuesto estricto --max-bytes (incluye metadatos y salto final, OUTPUT_BUDGET_TOO_SMALL) y TLS ring sin CMake',
         ],
         'offers':{'@type':'Offer','price':'0','priceCurrency':'USD','availability':'https://schema.org/InStock'},
         'author':{'@id':base+'#author'},

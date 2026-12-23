@@ -424,6 +424,12 @@ impl DescribeArgs {
 impl ExecArgs {
     pub async fn run(self, reference: &str) -> Result<ExitCode> {
         let server = Server::new(true)?;
+        let limit = self.max_bytes.filter(|_| !self.full);
+        output::check_budget(limit)?;
+        let print_json = |text: String| -> Result<()> {
+            println!("{}", output::bounded(text, None, false, limit)?);
+            Ok(())
+        };
         let tool = resolve_tool(server.tools(), reference)?;
         if self.describe {
             return crate::commands::schema(tool);
@@ -458,8 +464,7 @@ impl ExecArgs {
                 action["method"] = args["method"].clone();
                 action["path"] = args["path"].clone();
             }
-            println!(
-                "{}",
+            print_json(
                 json!({
                     "ok": true,
                     "dry_run": true,
@@ -470,7 +475,8 @@ impl ExecArgs {
                     "fields": args.as_object().map(|m| m.keys().collect::<Vec<_>>()),
                     "planned_actions": [action],
                 })
-            );
+                .to_string(),
+            )?;
             return Ok(ExitCode::SUCCESS);
         }
         if write && !self.confirm {
@@ -503,7 +509,7 @@ impl ExecArgs {
             data = json!({"ok":!failed,"result":{"isError":failed,"data":data}});
         }
         if failed {
-            println!("{}", dump_json(&data, self.pretty)?);
+            print_json(dump_json(&data, self.pretty)?)?;
             return Ok(ExitCode::FAILURE);
         }
         if let Some(list) = data.as_array_mut() {
@@ -527,29 +533,20 @@ impl ExecArgs {
             }
             output::save(out_path, &rendered)?;
             let summary = summarize_saved(out_path, &rendered, &data);
-            println!("{}", dump_json(&summary, self.pretty)?);
+            print_json(dump_json(&summary, self.pretty)?)?;
             return Ok(ExitCode::SUCCESS);
         }
 
-        if let Some(max_bytes) = self.max_bytes
-            && !self.full
-            && rendered.len() > max_bytes
-        {
-            if self.format == Some(OutputFormat::Ndjson)
-                && let Some(items) = data.as_array()
-            {
-                println!("{}", output::truncate_ndjson(items, max_bytes));
-            } else if let Some(items) = data.as_array() {
-                println!(
-                    "{}",
-                    output::format_truncated_array(items, max_bytes, rendered.len())
-                );
-            } else {
-                println!(
-                    "{}",
-                    output::truncate_object_notice(max_bytes, rendered.len())
-                );
-            }
+        if limit.is_some_and(|n| rendered.len() >= n) {
+            println!(
+                "{}",
+                output::bounded(
+                    rendered,
+                    data.as_array().map(Vec::as_slice),
+                    self.format == Some(OutputFormat::Ndjson),
+                    limit
+                )?
+            );
             return Ok(ExitCode::SUCCESS);
         }
         let char_len = rendered.chars().count();
@@ -564,7 +561,7 @@ impl ExecArgs {
                 "hint": "Use --fields or --out to filter before printing, or read saved_to.",
                 "preview": preview,
             });
-            println!("{}", dump_json(&envelope, self.pretty)?);
+            print_json(dump_json(&envelope, self.pretty)?)?;
             return Ok(ExitCode::SUCCESS);
         }
 

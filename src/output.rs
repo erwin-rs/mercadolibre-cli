@@ -1,4 +1,4 @@
-//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.3 errors and truncation.
+//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.4 errors and truncation.
 use crate::cli_exec::ToolsArgs;
 use anyhow::Result;
 use clap::ValueEnum;
@@ -114,83 +114,68 @@ pub fn save(path: &Path, text: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn format_truncated_array(items: &[Value], max_bytes: usize, full_bytes: usize) -> String {
-    let total = items.len();
-    let hint = "Usá --fields, reducí --limit/--page-size o aumentá --max-bytes.";
-    let mut kept = Vec::new();
-    for item in items {
-        kept.push(item.clone());
-        let candidate = json!({
-            "items": kept,
-            "shown_items": kept.len(),
-            "total": total,
-            "truncated": true,
-            "bytes": full_bytes,
-            "size_hint": { "max_bytes": max_bytes, "full_bytes": full_bytes },
-            "recovery_hint": hint,
-            "hint": hint,
-        })
-        .to_string();
-        if candidate.len() > max_bytes {
-            kept.pop();
-            break;
-        }
+pub fn check_budget(limit: Option<usize>) -> Result<()> {
+    if limit.is_some_and(|n| n < 19) {
+        return Err(CliError::invalid_code(
+            "OUTPUT_BUDGET_TOO_SMALL",
+            "Usá al menos 19 bytes para el aviso JSON.",
+        )
+        .into());
     }
-    json!({
-        "items": kept,
-        "shown_items": kept.len(),
-        "total": total,
-        "truncated": true,
-        "bytes": full_bytes,
-        "size_hint": { "max_bytes": max_bytes, "full_bytes": full_bytes },
-        "recovery_hint": hint,
-        "hint": hint,
-    })
-    .to_string()
+    Ok(())
 }
 
-pub fn truncate_ndjson(items: &[Value], max_bytes: usize) -> String {
-    let all_lines: Vec<String> = items.iter().map(Value::to_string).collect();
-    let full = all_lines.join("\n");
-    if full.len() <= max_bytes {
-        return full;
-    }
-    let mut lines = Vec::new();
-    let mut used = 0usize;
-    for line in &all_lines {
-        let next_len = if lines.is_empty() {
-            line.len()
-        } else {
-            used + 1 + line.len()
-        };
-        if next_len > max_bytes {
-            break;
+pub fn bounded(
+    rendered: String,
+    list: Option<&[Value]>,
+    ndjson: bool,
+    limit: Option<usize>,
+) -> Result<String> {
+    let Some(max) = limit.filter(|&max| rendered.len() >= max) else {
+        return Ok(rendered);
+    };
+    check_budget(limit)?;
+    let mut meta = json!({"truncated":true,"size_hint":{"full_bytes":rendered.len()+1,"max_bytes":max},"recovery_hint":"Reducí --fields o aumentá --max-bytes."});
+    if let Some(items) = list {
+        let mut best = None;
+        let (mut lo, mut hi) = (0, items.len());
+        while lo <= hi {
+            let mid = lo + (hi - lo) / 2;
+            let mut info = meta.clone();
+            info["total"] = json!(items.len());
+            info["shown_items"] = json!(mid);
+            let candidate = if ndjson {
+                let mut lines = items[..mid]
+                    .iter()
+                    .map(Value::to_string)
+                    .collect::<Vec<_>>();
+                lines.push(info.to_string());
+                lines.join("\n")
+            } else {
+                info["items"] = json!(&items[..mid]);
+                info.to_string()
+            };
+            if candidate.len() < max {
+                best = Some(candidate);
+                lo = mid + 1;
+            } else if mid == 0 {
+                break;
+            } else {
+                hi = mid - 1;
+            }
         }
-        used = next_len;
-        lines.push(line.clone());
+        if let Some(s) = best {
+            return Ok(s);
+        }
     }
-    let meta = json!({
-        "truncated": true,
-        "shown_items": lines.len(),
-        "total": items.len(),
-        "size_hint": { "max_bytes": max_bytes, "full_bytes": full.len() },
-        "recovery_hint": "Usá --fields, reducí --limit/--page-size o aumentá --max-bytes."
-    })
-    .to_string();
-    lines.push(meta);
-    lines.join("\n")
-}
-
-pub fn truncate_object_notice(max_bytes: usize, full_bytes: usize) -> String {
-    let hint = "Usá --fields o aumentá --max-bytes.";
-    json!({
-        "truncated": true,
-        "bytes": full_bytes,
-        "size_hint": { "max_bytes": max_bytes, "full_bytes": full_bytes },
-        "recovery_hint": hint,
-        "hint": hint,
-    })
-    .to_string()
+    for key in ["recovery_hint", "size_hint"] {
+        let s = meta.to_string();
+        if s.len() < max {
+            return Ok(s);
+        }
+        meta.as_object_mut().unwrap().remove(key);
+    }
+    Ok(meta.to_string())
 }
 
 pub fn value(
@@ -280,10 +265,6 @@ pub fn catalog(args: ToolsArgs, rows: &[Value]) -> Result<String> {
         OutputFormat::Ndjson => {
             if page.is_empty() {
                 json!({"items": [], "total": 0}).to_string()
-            } else if let Some(max_bytes) = args.max_bytes
-                && !args.full
-            {
-                return Ok(truncate_ndjson(&page, max_bytes));
             } else {
                 page.iter()
                     .map(Value::to_string)
@@ -306,28 +287,27 @@ pub fn catalog(args: ToolsArgs, rows: &[Value]) -> Result<String> {
             .collect::<Vec<_>>()
             .join("\n"),
     };
-    if let Some(max_bytes) = args.max_bytes
-        && !args.full
-        && rendered.len() > max_bytes
-    {
-        return Ok(match chosen {
-            OutputFormat::Json => format_truncated_array(&page, max_bytes, rendered.len()),
-            OutputFormat::Ndjson => truncate_ndjson(&page, max_bytes),
-            OutputFormat::Plain | OutputFormat::Toon => {
-                let mut end = max_bytes.min(rendered.len());
-                while end > 0 && !rendered.is_char_boundary(end) {
-                    end -= 1;
-                }
-                format!(
-                    "{}\n[truncated: full_bytes={}, max_bytes={}]",
-                    &rendered[..end],
-                    rendered.len(),
-                    max_bytes
-                )
+    bounded(
+        rendered,
+        Some(&page),
+        matches!(chosen, OutputFormat::Ndjson),
+        args.max_bytes.filter(|_| !args.full),
+    )
+}
+
+#[test]
+fn agent_budget_includes_truncation_metadata() {
+    let items = vec![json!({"id":"ñ"}); 1000];
+    for nd in [false, true] {
+        for n in [19, 80, 140, 512] {
+            let s = bounded(json!(&items).to_string(), Some(&items), nd, Some(n)).unwrap();
+            assert!(s.len() < n);
+            for line in s.lines() {
+                serde_json::from_str::<Value>(line).unwrap();
             }
-        });
+        }
     }
-    Ok(rendered)
+    assert!(check_budget(Some(10)).is_err());
 }
 
 // TOON and plain scalar formatting adapted from Cli-craft 0.3 (Apache-2.0).

@@ -408,7 +408,7 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
     )?;
     assert_eq!(find, json!({"query":"stock"}));
     let trunc = run(
-        &["find-tool", "--query", "stock", "--max-bytes", "10"],
+        &["find-tool", "--query", "stock", "--max-bytes", "160"],
         true,
     )?;
     assert_eq!(trunc["truncated"], true);

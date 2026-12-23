@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2
+
+- Actualizado el contrato de presupuesto de salida a **Cli-craft 0.4**:
+  - `--max-bytes` contabiliza estrictamente los metadatos de truncado y el salto de línea final tanto en JSON como en NDJSON (incluyendo salidas de comandos directos, `schema` y `tools`).
+  - Los presupuestos menores a 19 bytes fallan de forma explícita con código de salida `3` y `OUTPUT_BUDGET_TOO_SMALL` por `stderr` (sin omitir el aviso JSON ni exceder el límite).
+  - Documentación y sitio estático regenerados y verificados contra el ejecutable compilado.
+
 ## 0.5.1
 
 - Actualizado al estándar **Cli-craft 0.3** (`agent-first-cli-2026`, auditoría `cli-craft audit run` en banda **Gold 8/8**):
