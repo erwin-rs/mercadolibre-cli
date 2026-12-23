@@ -139,19 +139,11 @@ def page(slug, title, description, heading, lead, contents, *, kind="TechArticle
 <link rel="stylesheet" href="{rel}assets/vendor/animate.min.css">
 <link rel="stylesheet" href="{rel}assets/vendor/hover-min.css">
 <link rel="stylesheet" href="{rel}assets/vendor/aos.css">
-<link rel="stylesheet" href="{rel}assets/vendor/magic.min.css">
-<link rel="stylesheet" href="{rel}assets/vendor/csshake.min.css">
-<link rel="stylesheet" href="{rel}assets/vendor/loading.min.css">
-<link rel="stylesheet" href="{rel}assets/vendor/transition.min.css">
-<link rel="stylesheet" href="{rel}assets/vendor/splitting.css">
 <link rel="stylesheet" href="{rel}assets/site.css">
 <link rel="stylesheet" href="{rel}assets/vendor/hyper-motion.css">
 <script defer src="{rel}assets/vendor/aos.js"></script>
-<script defer src="{rel}assets/vendor/splitting.min.js"></script>
-<script defer src="{rel}assets/vendor/vanilla-tilt.min.js"></script>
-<script defer src="{rel}assets/vendor/confetti.browser.js"></script>
-<script defer src="{rel}assets/vendor/particles.js"></script>
 <script defer src="{rel}assets/vendor/rough-notation.iife.js"></script>
+<script defer src="{rel}assets/vendor/confetti.browser.js"></script>
 <script defer src="{rel}assets/site.js"></script>
 <script defer src="{rel}assets/vendor/hyper-motion.js" data-theme="mercadolibre"></script>
 <script type="application/ld+json">{json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False)}</script>
