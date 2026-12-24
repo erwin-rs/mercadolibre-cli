@@ -133,7 +133,7 @@ impl Command {
                 json!({
                     "name": "mercadolibre",
                     "version": env!("CARGO_PKG_VERSION"),
-                    "generator_version": "0.5.0",
+                    "generator_version": "0.6.0",
                     "schema_version": "1",
                     "standard": "agent-first-cli-2026"
                 })

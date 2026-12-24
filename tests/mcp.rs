@@ -337,7 +337,7 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
     };
     let version = run(&["--version", "--json"], true)?;
     assert_eq!(version["name"], "mercadolibre");
-    assert_eq!(version["generator_version"], "0.5.0");
+    assert_eq!(version["generator_version"], "0.6.0");
     assert_eq!(version["standard"], "agent-first-cli-2026");
     assert_eq!(version, run(&["-V", "--json"], true)?);
     assert_eq!(version, run(&["--json", "--version"], true)?);
@@ -365,6 +365,27 @@ fn standalone_commands_share_contract_and_confirmation_rules() -> anyhow::Result
             true
         )?
     );
+    // A boolean flag without a value must not swallow the next option.
+    let scan = run(
+        &["list-items", "--seller-id", "1", "--scan", "--dry-run"],
+        true,
+    )?;
+    assert_eq!(scan["dry_run"], true);
+    // An existing file is not replaced without permission, and the refusal is a validation error.
+    let existing = state.path().join("keep.json");
+    std::fs::write(&existing, "keep")?;
+    let existing_arg = existing.to_str().unwrap();
+    let refused = run(&["start-here", "--out", existing_arg], false)?;
+    assert_eq!(refused["error"]["code"], "OUTPUT_EXISTS");
+    assert_eq!(std::fs::read_to_string(&existing)?, "keep");
+    run(&["start-here", "--out", existing_arg, "--yes"], true)?;
+    assert_ne!(std::fs::read_to_string(&existing)?, "keep");
+    std::fs::remove_file(&existing)?;
+    // Missing authorization is an authentication error, not a generic one.
+    let unauthorized = run(&["account"], false)?;
+    assert_eq!(unauthorized["error"]["code"], "AUTH_ERROR");
+    assert_eq!(unauthorized["error"]["retryable"], false);
+    std::fs::remove_file(state.path().join("token.lock"))?;
     let audit = run(
         &[
             "catalog-audit",

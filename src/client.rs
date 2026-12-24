@@ -6,6 +6,7 @@ use reqwest::{Client, Method, Response, Url, multipart};
 use serde_json::{Value, json};
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 
+use crate::output::CliError;
 use crate::state::{self, CLI};
 
 pub const API_ORIGIN: &str = "https://api.mercadolibre.com";
@@ -231,7 +232,8 @@ impl Api {
         let simulated = false;
         let url = request_url(&self.origin, path, &query)?;
         let headers = checked_headers(&headers)?;
-        let current = self.access_token(None).await?;
+        let current = self.access_token(None).await.map_err(auth_error)?;
+        let write = method != Method::GET;
         let request = |token: &str| {
             let request = self
                 .client()?
@@ -255,7 +257,10 @@ impl Api {
                 if response.status() == reqwest::StatusCode::UNAUTHORIZED
                     && method == Method::GET =>
             {
-                let refreshed = self.access_token(Some(&current)).await?;
+                let refreshed = self
+                    .access_token(Some(&current))
+                    .await
+                    .map_err(auth_error)?;
                 request(&refreshed)?.send().await
             }
             result => result,
@@ -264,11 +269,65 @@ impl Api {
             if !simulated {
                 let _ = audit(method.as_str(), path, json!("network_error"));
             }
-            anyhow!(NETWORK_ERROR)
+            network_error(write)
         })?;
         let status = response.status().as_u16();
         let warning = !simulated && audit(method.as_str(), path, json!(status)).is_err();
-        response_data(response, warning, path).await
+        // Hide our own credentials if the backend echoes them (for example, app details).
+        let mut secrets = vec![current];
+        if !simulated {
+            let token = state::load_private("token.json").unwrap_or_default();
+            let config = state::load_private("config.json").unwrap_or_default();
+            secrets.extend(
+                [
+                    &token["access_token"],
+                    &token["refresh_token"],
+                    &config["client_secret"],
+                ]
+                .into_iter()
+                .filter_map(text)
+                .map(str::to_owned),
+            );
+        }
+        response_data(response, warning, path, write, &secrets).await
+    }
+}
+
+/// A write that may or may not have happened must never look safe to repeat.
+fn uncertain(mut error: CliError, write: bool) -> CliError {
+    if write && error.exit == 5 {
+        error.retryable = false;
+        error.hint = "Resultado incierto: consultá el estado remoto antes de reintentar.".into();
+    }
+    error
+}
+
+fn network_error(write: bool) -> anyhow::Error {
+    let mut error = CliError::new(5, "NETWORK_ERROR", "transient", NETWORK_ERROR)
+        .with_hint("Revisá la conexión y reintentá la consulta.");
+    error.next_actions.clear();
+    uncertain(error, write).into()
+}
+
+fn auth_error(cause: anyhow::Error) -> anyhow::Error {
+    let mut error = CliError::new(4, "AUTH_ERROR", "auth", cause.to_string())
+        .with_hint("Seguí el próximo paso del mensaje; `mercadolibre doctor` muestra qué falta.");
+    error.next_actions = vec![format!("{CLI} doctor --json")];
+    error.into()
+}
+
+fn scrub(value: &mut Value, secrets: &[String]) {
+    match value {
+        Value::String(text) => {
+            for secret in secrets.iter().filter(|secret| secret.len() >= 8) {
+                if text.contains(secret.as_str()) {
+                    *text = text.replace(secret.as_str(), "[REDACTED]");
+                }
+            }
+        }
+        Value::Array(list) => list.iter_mut().for_each(|item| scrub(item, secrets)),
+        Value::Object(map) => map.values_mut().for_each(|item| scrub(item, secrets)),
+        _ => {}
     }
 }
 
@@ -335,7 +394,13 @@ fn checked_headers(value: &Value) -> Result<reqwest::header::HeaderMap> {
     Ok(headers)
 }
 
-async fn response_data(mut response: Response, warning: bool, path: &str) -> Result<Value> {
+async fn response_data(
+    mut response: Response,
+    warning: bool,
+    path: &str,
+    write: bool,
+    secrets: &[String],
+) -> Result<Value> {
     let status = response.status().as_u16();
     let content_type = response
         .headers()
@@ -348,8 +413,13 @@ async fn response_data(mut response: Response, warning: bool, path: &str) -> Res
         .get("x-version")
         .and_then(|value| value.to_str().ok())
         .map(str::to_owned);
+    let retry_after_ms = response
+        .headers()
+        .get("retry-after")
+        .and_then(|value| value.to_str().ok()?.trim().parse::<u64>().ok())
+        .map(|seconds| seconds.saturating_mul(1000));
     let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|_| anyhow!(NETWORK_ERROR))? {
+    while let Some(chunk) = response.chunk().await.map_err(|_| network_error(write))? {
         if bytes.len() + chunk.len() > MAX_RESPONSE {
             bail!(
                 "La respuesta supera 16 MiB. Próximo paso: reducí el límite de paginación o pedí menos campos."
@@ -357,7 +427,10 @@ async fn response_data(mut response: Response, warning: bool, path: &str) -> Res
         }
         bytes.extend_from_slice(&chunk);
     }
-    let parsed = serde_json::from_slice::<Value>(&bytes).ok();
+    let mut parsed = serde_json::from_slice::<Value>(&bytes).ok();
+    if let Some(value) = &mut parsed {
+        scrub(value, secrets);
+    }
     if status >= 300 {
         let code = parsed
             .as_ref()
@@ -382,7 +455,23 @@ async fn response_data(mut response: Response, warning: bool, path: &str) -> Res
         } else {
             String::new()
         };
-        bail!("Mercado Libre respondió HTTP {status} {code}. {explanation}{audit}");
+        let (exit, category) = match status {
+            400 | 422 => (3, "validation"),
+            401 | 403 => (4, "auth"),
+            404 | 410 => (6, "not_found"),
+            408 | 425 | 429 | 500..=599 => (5, "transient"),
+            _ => (1, "operational"),
+        };
+        let message = format!("Mercado Libre respondió HTTP {status} {code}. {explanation}{audit}");
+        let mut error = CliError::new(exit, &format!("HTTP_{status}"), category, message)
+            .with_hint(explanation);
+        error.next_actions.clear();
+        if exit == 4 {
+            error.next_actions.push(format!("{CLI} doctor --json"));
+        }
+        error.retry_after_ms = retry_after_ms;
+        error.details = parsed.as_ref().and_then(api_explanation);
+        return Err(uncertain(error, write).into());
     }
     let data = if status == 204 || bytes.is_empty() {
         json!({"status": status})
@@ -400,6 +489,28 @@ async fn response_data(mut response: Response, warning: bool, path: &str) -> Res
         return Ok(result);
     }
     Ok(data)
+}
+
+/// What the API said was wrong. It stays in `details` as data, apart from our own message.
+fn api_explanation(body: &Value) -> Option<Value> {
+    let found: serde_json::Map<String, Value> = ["message", "cause"]
+        .into_iter()
+        .filter_map(|key| {
+            let value = body.get(key)?;
+            let empty = value.is_null() || value.as_array().is_some_and(Vec::is_empty);
+            (!empty).then(|| (key.to_owned(), value.clone()))
+        })
+        .collect();
+    if found.is_empty() {
+        return None;
+    }
+    let found = Value::Object(found);
+    let text = found.to_string();
+    Some(if text.len() <= 4096 {
+        json!({"api": found})
+    } else {
+        json!({"api_truncated": text.chars().take(2000).collect::<String>()})
+    })
 }
 
 fn permission_hint(path: &str) -> String {
@@ -467,6 +578,69 @@ mod tests {
         http::{HeaderMap, StatusCode},
         routing::{get, post},
     };
+
+    #[tokio::test]
+    async fn backend_errors_have_stable_codes_and_never_invite_repeating_a_write() -> Result<()> {
+        let token = "synthetic-access-token";
+        let app = Router::new()
+            .route(
+                "/echo",
+                get(|| async { Json(json!({"id":1,"secret_key":"synthetic-access-token","scroll_id":"abc"})) }),
+            )
+            .route(
+                "/limited",
+                get(|| async {
+                    (StatusCode::TOO_MANY_REQUESTS, [("retry-after", "7")], "{}")
+                })
+                .post(|| async { (StatusCode::BAD_GATEWAY, "{}") }),
+            )
+            .route(
+                "/invalid",
+                post(|| async {
+                    (
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({"error":"validation_error","message":"title is required synthetic-access-token","cause":[{"code":"item.title"}]})),
+                    )
+                }),
+            )
+            .route("/denied", get(|| async { (StatusCode::FORBIDDEN, "{}") }));
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?;
+        let api = Api::mock(&format!("http://{}", listener.local_addr()?), token);
+        let service = tokio::spawn(async move { axum::serve(listener, app).await });
+
+        let echoed = api.get("/echo", Value::Null).await?;
+        assert_eq!(
+            echoed,
+            json!({"id":1,"secret_key":"[REDACTED]","scroll_id":"abc"})
+        );
+        let failure = |method: &'static str, path: &'static str| {
+            let api = api.clone();
+            async move {
+                let error = api
+                    .request(method, path, Value::Null, Value::Null, Value::Null)
+                    .await
+                    .unwrap_err();
+                assert!(error.to_string().contains("HTTP "), "{error}");
+                let error = error.downcast::<CliError>().unwrap();
+                (error.exit, error.to_rfc9457_envelope()["error"].clone())
+            }
+        };
+        let (exit, read) = failure("GET", "/limited").await;
+        assert_eq!((exit, &read["code"]), (5, &json!("HTTP_429")));
+        assert_eq!(read["retryable"], true);
+        assert_eq!(read["retry_after_ms"], 7000);
+        let (exit, write) = failure("POST", "/limited").await;
+        assert_eq!((exit, &write["retryable"]), (5, &json!(false)));
+        assert_eq!(write["retry_after_ms"], Value::Null);
+        let (exit, invalid) = failure("POST", "/invalid").await;
+        assert_eq!(exit, 3);
+        assert_eq!(invalid["details"]["api"]["cause"][0]["code"], "item.title");
+        assert!(!invalid.to_string().contains(token));
+        assert_eq!(failure("GET", "/denied").await.0, 4);
+        assert_eq!(failure("GET", "/missing").await.0, 6);
+        service.abort();
+        Ok(())
+    }
 
     #[tokio::test]
     async fn concurrent_processes_refresh_legacy_token_once() -> Result<()> {
