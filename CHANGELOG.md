@@ -1,5 +1,26 @@
 # Changelog
 
+## Sin publicar
+
+Migración a **Cli-craft 0.6.0** (`generator_version: "0.6.0"`). Los comandos, las opciones y los esquemas de entrada no cambian.
+
+### Cambios que te pueden afectar
+
+- Los errores de la API ya no salen todos como `OPERATIONAL_ERROR` con código `1`. Ahora son `HTTP_<estado>` con `3` (400 y 422), `4` (401 y 403), `5` (408, 425, 429 y 5xx), `6` (404 y 410) o `1` (el resto). La falta de autorización es `AUTH_ERROR` (`4`) y un corte de red es `NETWORK_ERROR` (`5`).
+- En una escritura, `5` nunca es `retryable`: consultá el estado remoto antes de repetir.
+- `--out` ya no reemplaza un archivo existente. En lecturas, agregá `--yes` para reemplazarlo. En escrituras, elegí un archivo nuevo. El rechazo (`OUTPUT_EXISTS`) ocurre antes de llamar a Mercado Libre.
+- `destructive` es `null` si una herramienta no declara su efecto (hoy todas lo declaran).
+
+### Corregido
+
+- `retry_after_ms` respeta la cabecera `Retry-After`.
+- Los errores conservan la explicación de la API (`message` y `cause`) en `error.details`, con un tope de tamaño.
+- El comprobante de una escritura conserva las demás referencias en `ids` (por ejemplo `picture_id`, o el `id` dentro de `data`).
+- Una lista cortada por `--max-bytes` informa `next_offset`.
+- Si la API repite en una respuesta el token o el Client Secret propios, se muestran como `[REDACTED]`.
+- `--out` ya no deja un archivo `.nombre.lock` al lado.
+- `schema --search` y `tools --search` aceptan varias palabras.
+
 ## 0.5.4
 
 - Actualizado el contrato Agent-First y sus metadatos a **Cli-craft 0.5.0** (`agent-first-cli-2026`, auditoría `cli-craft audit run` en banda **Gold 8/8**):

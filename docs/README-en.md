@@ -21,4 +21,6 @@ A dry run validates the input locally. Real calls require the seller's OAuth aut
 
 Starting with 0.5.3 (and aligned with Cli-craft 0.5.0 in 0.5.4, including `generator_version: "0.5.0"` and progressive `--max-bytes` truncation metadata), a write needs at least 64 bytes if you set `--max-bytes`. If you receive `OUTPUT_AFTER_SUCCESS` or a truncated response with `backend_succeeded: true`, the write succeeded. Do not retry it. Verify the change with a read-only query.
 
+Unreleased: aligned with Cli-craft 0.6.0 (`generator_version: "0.6.0"`). API errors now exit with `3`, `4`, `5` or `6` according to the HTTP status, a write is never reported as retryable, and `--out` does not replace an existing file unless a read adds `--yes`.
+
 Existing MCP clients can keep using `serve` and the same `meli_*` tools. Preserve the state directory when upgrading. Run `install` only for optional MCP registration.

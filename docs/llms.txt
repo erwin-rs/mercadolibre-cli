@@ -30,7 +30,7 @@ Si recibís `OUTPUT_AFTER_SUCCESS` o `backend_succeeded: true`, la escritura ya 
 ## Datos clave
 
 - Versión actual: 0.5.4 (actualizado 2026-12-23)
-- Estándar y conformidad: Cli-craft 0.5.0 Gold (8/8 gates, `agent-first-cli-2026`, `generator_version: "0.5.0"`)
+- Estándar: Cli-craft 0.6.0 (`agent-first-cli-2026`, `generator_version: "0.6.0"`)
 - Lenguaje y distribución: Rust, binario único nativo sin compiladores (Windows 11 x64/ARM64 vía emulación, macOS Intel/Apple Silicon, Linux x86-64)
 - Operaciones: 75 comandos directos (26 rutas dedicadas documentadas) + 15 plantillas GET con `api-request`
 - Compatibilidad MCP: Subcomando `serve` (stdio y HTTP local 127.0.0.1) y alias `meli_*` / `meli-*`
