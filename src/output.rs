@@ -1,8 +1,8 @@
-//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.5.0 errors and truncation.
+//! Compatibility with JSON, NDJSON, plain and TOON output formats plus Cli-craft 0.6.0 errors, receipts and truncation.
 use crate::cli_exec::ToolsArgs;
 use anyhow::Result;
 use clap::ValueEnum;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::{fmt, io::Write, path::Path};
 
 const CLI_NAME: &str = "mercadolibre";
@@ -16,6 +16,8 @@ pub struct CliError {
     pub hint: String,
     pub next_actions: Vec<String>,
     pub details: Option<Value>,
+    pub retryable: bool,
+    pub retry_after_ms: Option<u64>,
 }
 
 impl CliError {
@@ -30,6 +32,8 @@ impl CliError {
             ),
             next_actions: vec![format!("{CLI_NAME} schema")],
             details: None,
+            retryable: exit == 5,
+            retry_after_ms: None,
         }
     }
 
@@ -62,8 +66,8 @@ impl CliError {
                 "code": self.code,
                 "category": self.category,
                 "message": self.message,
-                "retryable": self.exit == 5,
-                "retry_after_ms": if self.exit == 5 { Value::from(1000) } else { Value::Null },
+                "retryable": self.retryable,
+                "retry_after_ms": self.retryable.then(|| self.retry_after_ms.unwrap_or(1000)),
                 "recovery_hint": self.hint,
                 "next_actions": self.next_actions,
             }
@@ -99,24 +103,21 @@ fn format(explicit: Option<OutputFormat>, json: bool) -> OutputFormat {
     }
 }
 
-pub fn save(path: &Path, text: &str) -> Result<()> {
+/// Atomic private write. An existing file is only replaced when `replace` is true.
+pub fn save(path: &Path, text: &str, replace: bool) -> Result<()> {
     let target = std::path::absolute(path)?;
     let parent = target
         .parent()
         .ok_or_else(|| anyhow::anyhow!("Falta la carpeta de destino"))?;
-    let name = target
-        .file_name()
-        .ok_or_else(|| anyhow::anyhow!("Falta el nombre de archivo"))?;
-    let lock = crate::state::private_options()
-        .write(true)
-        .create(true)
-        .open(target.with_file_name(format!(".{}.lock", name.to_string_lossy())))?;
-    lock.lock()?;
     let mut file = tempfile::NamedTempFile::new_in(parent)?;
     crate::state::restrict(file.path(), 0o600)?;
     writeln!(file, "{text}")?;
     file.as_file().sync_all()?;
-    file.persist(&target)?;
+    if replace {
+        file.persist(&target)?;
+    } else {
+        file.persist_noclobber(&target)?;
+    }
     Ok(())
 }
 
@@ -139,14 +140,54 @@ pub fn receipt(data: &Value) -> Value {
     {
         receipt["id"] = id.clone();
     }
+    let mut ids = Map::new();
+    identifiers(data, 0, &mut ids);
+    // A nested `id` is the only reference when the top level has none.
+    if receipt.get("id").is_some() {
+        ids.shift_remove("id");
+    }
+    if !ids.is_empty() {
+        receipt["ids"] = Value::Object(ids);
+    }
     receipt
+}
+
+/// References such as `picture_id` let the caller follow a write that already happened.
+fn identifiers(value: &Value, depth: u8, out: &mut Map<String, Value>) {
+    if depth > 6 {
+        return;
+    }
+    match value {
+        Value::Object(map) => {
+            for (key, item) in map {
+                let short = item.is_number()
+                    || item
+                        .as_str()
+                        .is_some_and(|s| !s.is_empty() && s.len() <= 128);
+                if short && (key == "id" || key.ends_with("_id") || key.ends_with("Id")) {
+                    if out.len() < 6 {
+                        out.entry(key.clone()).or_insert_with(|| item.clone());
+                    }
+                } else {
+                    identifiers(item, depth + 1, out);
+                }
+            }
+        }
+        Value::Array(items) => items
+            .iter()
+            .take(3)
+            .for_each(|item| identifiers(item, depth + 1, out)),
+        _ => {}
+    }
 }
 
 pub fn truncated_receipt(receipt: &Value, data: &Value, limit: usize) -> String {
     let mut short = receipt.clone();
     short["truncated"] = json!(true);
-    if short.to_string().len() >= limit {
-        short.as_object_mut().unwrap().remove("id");
+    for key in ["ids", "id"] {
+        if short.to_string().len() >= limit {
+            short.as_object_mut().unwrap().shift_remove(key);
+        }
     }
     for key in [
         "cursor",
@@ -166,9 +207,10 @@ pub fn truncated_receipt(receipt: &Value, data: &Value, limit: usize) -> String 
     short.to_string()
 }
 
+/// `list` carries the items and the offset of the first one, so a cut list says where to continue.
 pub fn bounded(
     rendered: String,
-    list: Option<&[Value]>,
+    list: Option<(&[Value], usize)>,
     ndjson: bool,
     limit: Option<usize>,
 ) -> Result<String> {
@@ -177,7 +219,7 @@ pub fn bounded(
     };
     check_budget(limit)?;
     let mut meta = json!({"truncated":true,"size_hint":{"full_bytes":rendered.len()+1,"max_bytes":max},"recovery_hint":"Reducí --fields o aumentá --max-bytes."});
-    if let Some(items) = list {
+    if let Some((items, offset)) = list {
         let mut best = None;
         let (mut lo, mut hi) = (0, items.len());
         while lo <= hi {
@@ -185,6 +227,7 @@ pub fn bounded(
             let mut info = meta.clone();
             info["total"] = json!(items.len());
             info["shown_items"] = json!(mid);
+            info["next_offset"] = json!(offset.saturating_add(mid));
             let candidate = if ndjson {
                 let mut lines = items[..mid]
                     .iter()
@@ -339,7 +382,7 @@ pub fn catalog(args: ToolsArgs, rows: &[Value]) -> Result<String> {
     };
     bounded(
         rendered,
-        Some(&page),
+        Some((&page, offset)),
         matches!(chosen, OutputFormat::Ndjson),
         args.max_bytes.filter(|_| !args.full),
     )
@@ -350,7 +393,7 @@ fn agent_budget_includes_truncation_metadata() {
     let items = vec![json!({"id":"ñ"}); 1000];
     for nd in [false, true] {
         for n in [19, 80, 120, 140, 512] {
-            let s = bounded(json!(&items).to_string(), Some(&items), nd, Some(n)).unwrap();
+            let s = bounded(json!(&items).to_string(), Some((&items, 0)), nd, Some(n)).unwrap();
             assert!(s.len() < n);
             for line in s.lines() {
                 serde_json::from_str::<Value>(line).unwrap();
@@ -358,7 +401,13 @@ fn agent_budget_includes_truncation_metadata() {
         }
     }
     let at_120: Value = serde_json::from_str(
-        &bounded(json!(&items).to_string(), Some(&items), false, Some(120)).unwrap(),
+        &bounded(
+            json!(&items).to_string(),
+            Some((&items, 0)),
+            false,
+            Some(120),
+        )
+        .unwrap(),
     )
     .unwrap();
     assert_eq!(at_120["truncated"], true);
@@ -370,6 +419,54 @@ fn agent_budget_includes_truncation_metadata() {
             .is_some_and(|s| !s.is_empty())
     );
     assert!(check_budget(Some(10)).is_err());
+    let cut: Value = serde_json::from_str(
+        &bounded(
+            json!(&items).to_string(),
+            Some((&items, 40)),
+            false,
+            Some(512),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        cut["next_offset"].as_u64().unwrap(),
+        40 + cut["shown_items"].as_u64().unwrap()
+    );
+}
+
+#[test]
+fn receipts_keep_every_reference_and_fit_the_budget() {
+    let upload = receipt(&json!({"picture_id":"123-MLA","warnings":[]}));
+    assert_eq!(upload["ids"]["picture_id"], "123-MLA");
+    // Responses with `x-version` or an audit warning nest the result under `data`.
+    let wrapped = receipt(&json!({"data":{"id":"MLA1"}}));
+    assert_eq!(wrapped["ids"]["id"], "MLA1");
+    let item = receipt(&json!({"id":"MLA1","user_product_id":"UP1","x":{"id":9}}));
+    assert_eq!(item["ids"], json!({"user_product_id":"UP1"}));
+    for limit in [64, 90, 200] {
+        let short = truncated_receipt(&item, &Value::Null, limit);
+        assert!(short.len() < limit, "{short}");
+    }
+}
+
+#[test]
+fn saving_never_replaces_a_file_without_permission() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("out.json");
+    save(&path, "first", false).unwrap();
+    assert!(save(&path, "second", false).is_err());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "first\n");
+    save(&path, "third", true).unwrap();
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "third\n");
+    // Atomic writes leave no temporary or lock files behind.
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
 }
 
 // TOON and plain scalar formatting adapted from Cli-craft 0.5.0 (Apache-2.0).

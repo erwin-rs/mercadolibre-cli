@@ -1,4 +1,4 @@
-//! Direct command and flag names aligned with Cli-craft 0.5.0.
+//! Direct command and flag names aligned with Cli-craft 0.6.0.
 //! The checked-in mapping dispatches to Rust in-process, without a transport.
 use crate::{
     Cli, Command,
@@ -57,14 +57,24 @@ impl SchemaArgs {
             eprintln!("[mercadolibre] listing schema catalog");
         }
         let server = Server::new(true)?;
-        let rows: Vec<_> = server.tools().iter().map(|tool| {
-            let summary: String = tool.description.as_deref().unwrap_or_default().chars().take(155).collect();
-            json!({
-                "command":cli_exec::slugify(&tool.name),
-                "summary":summary,
-                "destructive":tool.annotations.as_ref().and_then(|a|a.destructive_hint).unwrap_or(false)
+        let rows: Vec<_> = server
+            .tools()
+            .iter()
+            .map(|tool| {
+                let summary: String = tool
+                    .description
+                    .as_deref()
+                    .unwrap_or_default()
+                    .chars()
+                    .take(155)
+                    .collect();
+                json!({
+                    "command":cli_exec::slugify(&tool.name),
+                    "summary":summary,
+                    "destructive":tool.annotations.as_ref().and_then(|a|a.destructive_hint)
+                })
             })
-        }).collect();
+            .collect();
         println!(
             "{}",
             crate::output::value(&Value::Array(rows), None, true, self.list.pretty)?
@@ -81,11 +91,8 @@ pub fn schema(tool: &Tool) -> Result<ExitCode> {
         .as_ref()
         .and_then(|a| a.read_only_hint)
         .unwrap_or(false);
-    let destructive = tool
-        .annotations
-        .as_ref()
-        .and_then(|a| a.destructive_hint)
-        .unwrap_or(false);
+    // An undeclared effect stays null: `false` would tell an agent that it is safe.
+    let destructive = tool.annotations.as_ref().and_then(|a| a.destructive_hint);
     let idempotent = tool
         .annotations
         .as_ref()
@@ -130,7 +137,7 @@ pub fn schema(tool: &Tool) -> Result<ExitCode> {
                 "2": "Usage error (unknown option, missing value, unknown command)",
                 "3": "Validation error (schema mismatch, invalid field mask, missing --confirm/--yes)",
                 "4": "Authentication or permission error",
-                "5": "Transient transport or rate-limit error (retryable)",
+                "5": "Transient transport or rate-limit error (retryable for reads; check the state before repeating a write)",
                 "6": "Command or resource not found"
             },
             "input_examples": [example],
@@ -244,6 +251,14 @@ pub(super) fn parse(argv: Vec<OsString>) -> Command {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn every_tool_declares_an_honest_effect() {
+        for tool in Server::new(true).unwrap().tools() {
+            let hints = tool.annotations.as_ref().unwrap();
+            let read = hints.read_only_hint.unwrap();
+            assert!(!(read && hints.destructive_hint.unwrap()), "{}", tool.name);
+        }
+    }
     #[test]
     fn command_map_covers_every_tool_and_parameter() {
         let server = Server::new(true).unwrap();

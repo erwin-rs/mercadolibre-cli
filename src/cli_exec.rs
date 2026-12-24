@@ -411,16 +411,12 @@ impl ToolsArgs {
                 .unwrap_or_default();
             if let Some(ref q) = filter {
                 let hay = format!("{name} {slug} {desc}").to_ascii_lowercase();
-                if !hay.contains(q) {
+                if !q.split_whitespace().all(|word| hay.contains(word)) {
                     continue;
                 }
             }
             let short: String = desc.chars().take(100).collect();
-            let destructive = tool
-                .annotations
-                .as_ref()
-                .and_then(|a| a.destructive_hint)
-                .unwrap_or(false);
+            let destructive = tool.annotations.as_ref().and_then(|a| a.destructive_hint);
             rows.push(json!({
                 "command": slug,
                 "tool": name,
@@ -534,6 +530,22 @@ impl ExecArgs {
             )
             .into());
         }
+        // Refuse before calling the backend, so a write is never followed by a failed save.
+        if let Some(path) = &self.out
+            && path.symlink_metadata().is_ok()
+            && (write || !self.confirm)
+        {
+            return Err(CliError::invalid_code(
+                "OUTPUT_EXISTS",
+                "--out apunta a un archivo que ya existe y no se reemplaza sin permiso.",
+            )
+            .with_hint(if write {
+                "Elegí un archivo nuevo."
+            } else {
+                "Elegí un archivo nuevo o agregá --yes para reemplazarlo."
+            })
+            .into());
+        }
         if self.verbose && !self.quiet {
             eprintln!("[mercadolibre] executing '{slug}'");
         }
@@ -607,7 +619,7 @@ impl ExecArgs {
             data = project_fields(&data, fields_csv, receipt.is_some())?;
         }
 
-        let bounded = |text: String, list: Option<&[Value]>| {
+        let bounded = |text: String, list: Option<(&[Value], usize)>| {
             if let Some(receipt) = receipt
                 && let Some(max) = limit.filter(|&max| text.len() >= max)
             {
@@ -622,13 +634,14 @@ impl ExecArgs {
             {
                 fs::create_dir_all(parent)?;
             }
-            output::save(out_path, &rendered)?;
+            output::save(out_path, &rendered, self.confirm && receipt.is_none())?;
             let summary = summarize_saved(out_path, &rendered, &data);
             return bounded(dump_json(&summary, self.pretty)?, None);
         }
 
         if limit.is_some_and(|n| rendered.len() >= n) {
-            return bounded(rendered, data.as_array().map(Vec::as_slice));
+            let list = data.as_array().map(|list| (list.as_slice(), self.offset));
+            return bounded(rendered, list);
         }
         let char_len = rendered.chars().count();
         if self.max_chars > 0 && char_len > self.max_chars {
