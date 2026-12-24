@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## 0.6.0
 
 Migración a **Cli-craft 0.6.0** (`generator_version: "0.6.0"`). Los comandos, las opciones y los esquemas de entrada no cambian.
 
